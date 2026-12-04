@@ -1,0 +1,1757 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMI Operator SCADA (Multi-Page) — Microgrid Tual–Kei Kecil</title>
+<style>
+  :root {
+    --bg: #12161c;
+    --panel: #1b212a;
+    --panel-alt: #222934;
+    --border: #303946;
+    --text: #dce3ec;
+    --muted: #8b98a8;
+    --green: #2ea043;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.4; }
+
+  /* Header & Nav */
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    background: #0d1015; border-bottom: 1px solid var(--border); padding: 8px 16px; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { background: #1f6feb; color: #fff; font-weight: 700; padding: 3px 8px; border-radius: 4px; font-size: 11px; }
+  .brand h1 { font-size: 15px; font-weight: 600; color: #f0f6fc; }
+  .brand small { color: var(--muted); font-size: 11px; display: block; }
+  .controls-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+  .nav-tabs {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    background: #161b22; border-bottom: 1px solid var(--border); padding: 0 16px; gap: 8px;
+  }
+  .tab-group { display: flex; gap: 4px; overflow-x: auto; }
+  .tab-btn {
+    background: transparent; color: var(--muted); border: none; border-bottom: 3px solid transparent;
+    padding: 9px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 0;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--cyan); background: rgba(56,189,248,0.08); }
+
+  select, button, input[type=number] {
+    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
+    padding: 5px 9px; border-radius: 4px; font-size: 12px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--cyan); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  .btn-warn { background: #9a6700; border-color: var(--amber); color: #fff; }
+  .btn-danger { background: #b91c1c; border-color: var(--red); color: #fff; }
+  .btn-active { background: #238636; border-color: var(--green); color: #fff; }
+
+  /* Alarm Banner */
+  .alarm-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: #2b1818; border-bottom: 1px solid #5c2828; padding: 5px 16px; font-size: 12px;
+  }
+  .alarm-banner.ok { background: #13251b; border-bottom-color: #214d33; color: #7ee787; }
+  .pill { padding: 2px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; display: inline-block; }
+  .pill-crit { background: var(--red); color: #fff; }
+  .pill-warn { background: var(--amber); color: #111; }
+  .pill-ok { background: var(--green); color: #fff; }
+  .pill-info { background: #1f6feb; color: #fff; }
+
+  /* Page container */
+  .page { display: none; padding: 12px 16px 24px; }
+  .page.active { display: block; }
+
+  /* Grids & Panels */
+  .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 12px; }
+  @media (max-width: 1200px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 680px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi-card { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+  .kpi-label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi-val { font-size: 19px; font-weight: 700; margin: 3px 0; color: #f0f6fc; font-variant-numeric: tabular-nums; }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: stretch; }
+  .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; align-items: stretch; }
+  @media (max-width: 1050px) { .grid-2, .grid-equal { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; margin-bottom: 12px; display: flex; flex-direction: column; }
+  .grid-2 > .panel, .grid-equal > .panel { margin-bottom: 0; height: 100%; }
+  .panel-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .panel-hdr {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 8px 12px; background: var(--panel-alt); border-bottom: 1px solid var(--border); font-weight: 600;
+  }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; max-height: 440px; overflow-y: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; position: sticky; top: 0; background: var(--panel); z-index: 1; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar-bg { width: 70px; height: 8px; background: #0d1015; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; }
+  .bar-fill { height: 100%; transition: width 0.25s; }
+
+  /* SLD & Feeders */
+  .sld-box { background: #0d1015; border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+  .lbs-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  @media (max-width: 750px) { .lbs-grid { grid-template-columns: repeat(2, 1fr); } }
+  .lbs-card { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 5px; padding: 8px; text-align: center; }
+  .lbs-card.closed { border-top: 3px solid var(--green); }
+  .lbs-card.open { border-top: 3px solid var(--red); }
+
+  /* Inverter & BESS cards */
+  .inv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .fp-box { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 5px; padding: 10px; }
+  input[type=range] { width: 100%; margin: 6px 0; }
+  canvas { width: 100%; height: 255px; background: #0d1015; border-radius: 4px; border: 1px solid var(--border); display: block; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72); display: none;
+    align-items: center; justify-content: center; z-index: 999;
+  }
+  .modal { background: var(--panel); border: 1px solid var(--cyan); border-radius: 8px; width: 390px; max-width: 92vw; padding: 16px; }
+  .modal-lg { width: 880px; max-width: 95vw; max-height: 88vh; display: flex; flex-direction: column; }
+  .modal h3 { margin-bottom: 8px; font-size: 15px; }
+  .modal p { color: var(--muted); margin-bottom: 14px; font-size: 12.5px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .genset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; overflow-y: auto; padding-right: 4px; }
+  .gs-card { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .gs-card.on { border-color: var(--green); }
+  .gs-card.partload { border-color: var(--amber); }
+  .gs-card.noops { opacity: 0.55; border-style: dashed; }
+  .sld-click { cursor: pointer; transition: opacity 0.15s; }
+  .sld-click:hover { opacity: 0.82; }
+  .live-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: var(--green); margin-right: 4px; }
+  .live-dot.paused { background: var(--amber); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-badge">SCADA EMS v2.2</span>
+    <div>
+      <h1>Sistem Microgrid Tual–Kei Kecil (20 kV Island)</h1>
+      <small>Kelompok 5 — Westinghouse | Multi-Page ISA-101 HMI &amp; Live Simulation (0.5C + Willans)</small>
+    </div>
+  </div>
+  <div class="controls-bar">
+    <button id="btn-live" class="btn-active" onclick="toggleLive()"><span class="live-dot" id="live-dot"></span>Live Tick: ON</button>
+    <button id="btn-timelapse" onclick="toggleTimelapse()">▶ Time-Lapse 24h (<span id="sim-hour-lbl">12:00</span>)</button>
+    <button onclick="resetTimelapse()" title="Reset simulasi ke 00:00">↺ 00:00</button>
+    <span style="color:var(--muted); margin-left:4px;">Skema:</span>
+    <select id="cfg-mode" onchange="changeConfigMode()" title="Pilih konfigurasi simulasi">
+      <option value="05c" selected>0.5C Rec: 6 MWp / 4 MWh</option>
+      <option value="demo">Demo Juni: 4 MWp / 2 MWh</option>
+    </select>
+    <span style="color:var(--muted); margin-left:4px;">Cuaca:</span>
+    <button id="btn-cerah" class="btn-active" onclick="setScenario('cerah')">A. Cerah</button>
+    <button id="btn-berawan" onclick="setScenario('berawan')">B. Berawan</button>
+    <button id="btn-mendung" onclick="setScenario('mendung')">C2. Mendung</button>
+    <button class="btn-warn" onclick="triggerCloudPassing()">⚡ Cloud-Passing</button>
+    <button class="btn-danger" onclick="triggerTypoTest()">Uji Typo 13,45 MW</button>
+    <select id="rbac-role" onchange="updateRole()" title="Role-Based Access Control">
+      <option value="operator" selected>RBAC: Operator</option>
+      <option value="supervisor">RBAC: Supervisor</option>
+      <option value="viewer">RBAC: Viewer (Read-Only)</option>
+    </select>
+  </div>
+</div>
+
+<div class="nav-tabs">
+  <div class="tab-group">
+    <button class="tab-btn active" onclick="switchPage('overview', this)">1. Overview &amp; SLD 20 kV</button>
+    <button class="tab-btn" onclick="switchPage('pltd', this)">2. PLTD Fleet &amp; Real-Time SFC</button>
+    <button class="tab-btn" id="tab-pv" onclick="switchPage('pvsys', this)">3. PV System (6 MWp)</button>
+    <button class="tab-btn" id="tab-bess" onclick="switchPage('bess', this)">4. BESS EMS (2 MW / 4 MWh)</button>
+    <button class="tab-btn" onclick="switchPage('alarms', this)">5. Alarms, Plausibility &amp; Historian</button>
+    <button class="tab-btn" onclick="switchPage('diag', this)">6. Diagnostics, Audit &amp; Report</button>
+  </div>
+  <div style="font-size:11.5px; color:var(--muted);" id="clock-txt"></div>
+</div>
+
+<div id="alarm-banner" class="alarm-banner ok">
+  <span id="alarm-banner-text">STATUS SISTEM NORMAL — Seluruh unit dalam batas operasi &amp; SFC optimal.</span>
+  <button onclick="switchPage('alarms', document.querySelectorAll('.tab-btn')[4])">Buka Konsol Alarm</button>
+</div>
+
+<!-- ==================== PAGE 1: OVERVIEW & SLD ==================== -->
+<div id="page-overview" class="page active">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Beban Sistem</div>
+      <div class="kpi-val" id="kpi-load">6,00 MW</div>
+      <div class="kpi-sub" id="kpi-load-sub">Jam Simulasi: 12:00 WIT</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" id="kpi-pv-lbl">Produksi PLTS (6 MWp)</div>
+      <div class="kpi-val" id="kpi-pv" style="color:var(--amber)">3,60 MW</div>
+      <div class="kpi-sub" id="kpi-pv-sub">GHI: 880 W/m² | Curtail: 0,0%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total PLTD Aktif</div>
+      <div class="kpi-val" id="kpi-pltd">2,40 MW</div>
+      <div class="kpi-sub" id="kpi-pltd-sub">4 Unit ON | Band 70–90%</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" id="kpi-bess-lbl">BESS (2 MW / 4 MWh · 0.5C)</div>
+      <div class="kpi-val" id="kpi-bess" style="color:var(--cyan)">+0,00 MW</div>
+      <div class="kpi-sub" id="kpi-bess-sub">SoC: 75,0% | Res: 25% (30m N-1)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">SFC Efektif Sistem</div>
+      <div class="kpi-val" id="kpi-sfc" style="color:#7ee787">0,2430 L/kWh</div>
+      <div class="kpi-sub">Target ≤ 0,245 | Baseline 0,2713</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Frekuensi &amp; Bus 20 kV</div>
+      <div class="kpi-val" id="kpi-freq">50,02 Hz</div>
+      <div class="kpi-sub" id="kpi-volt">Busbar: 20,10 kV | Scan: 200ms</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Single Line Diagram (SLD) Busbar 20 kV &amp; 5 LBS SCADA Feeder</span>
+        <span style="font-size:11px; color:var(--muted);">Protokol: IEC 60870-5-104 (2s)</span>
+      </div>
+      <div class="panel-body">
+        <div class="sld-box">
+          <svg viewBox="0 0 720 265" width="100%" height="255">
+            <!-- Sources (Clickable Drill-Down) -->
+            <g class="sld-click" onclick="openClusterModal('Langgur')">
+              <rect x="20" y="8" width="135" height="32" rx="4" fill="#1b212a" stroke="#2ea043" stroke-width="1.5"/>
+              <text x="87" y="21" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">PLTD LANGGUR ▾</text>
+              <text x="87" y="34" fill="#7ee787" font-size="9.5" text-anchor="middle" id="svg-lng">1,84 MW</text>
+            </g>
+            <line x1="87" y1="40" x2="87" y2="66" stroke="#2ea043" stroke-width="2.5"/>
+
+            <g class="sld-click" onclick="openClusterModal('SewAgg')">
+              <rect x="168" y="8" width="145" height="32" rx="4" fill="#1b212a" stroke="#2ea043" stroke-width="1.5"/>
+              <text x="240" y="21" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">SEWATAMA &amp; AGG ▾</text>
+              <text x="240" y="34" fill="#7ee787" font-size="9.5" text-anchor="middle" id="svg-pltd">Sew+Agg: 0,56 MW</text>
+            </g>
+            <line x1="240" y1="40" x2="240" y2="66" stroke="#2ea043" stroke-width="2.5"/>
+
+            <g class="sld-click" onclick="switchPage('pvsys', document.querySelectorAll('.tab-btn')[2])">
+              <rect x="335" y="8" width="150" height="32" rx="4" fill="#1b212a" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="410" y="21" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold" id="svg-pv-hdr">PLTS 6 MWp (0.5C) ▾</text>
+              <text x="410" y="34" fill="#f59e0b" font-size="9.5" text-anchor="middle" id="svg-pv">PLTS: 3,60 MW</text>
+            </g>
+            <line x1="410" y1="40" x2="410" y2="66" stroke="#f59e0b" stroke-width="2.5"/>
+
+            <g class="sld-click" onclick="switchPage('bess', document.querySelectorAll('.tab-btn')[3])">
+              <rect x="505" y="8" width="190" height="32" rx="4" fill="#1b212a" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="600" y="21" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold" id="svg-bess-hdr">BESS 2 MW / 4 MWh (0.5C) ▾</text>
+              <text x="600" y="34" fill="#38bdf8" font-size="9.5" text-anchor="middle" id="svg-bess">BESS: +0,00 MW</text>
+            </g>
+            <line x1="600" y1="40" x2="600" y2="66" stroke="#38bdf8" stroke-width="2.5"/>
+
+            <!-- Main Busbar 20 kV -->
+            <rect x="25" y="66" width="670" height="7" rx="3" fill="#38bdf8"/>
+            <text x="360" y="61" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">MAIN BUSBAR 20 kV — SENTRAL SISTEM TUAL</text>
+
+            <!-- 5 Main Outgoing Feeders from SLD PDF -->
+            <!-- 1. EKSPRESS -->
+            <line x1="120" y1="73" x2="120" y2="108" stroke="#2ea043" stroke-width="2.5"/>
+            <rect x="65" y="108" width="110" height="22" rx="3" fill="#222934" stroke="#8b98a8"/>
+            <text x="120" y="123" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">EKSPRESS</text>
+            <!-- Sub-bus Ekspress: Dullah, Mes, Ohoijang, Ohoitel -->
+            <line x1="45" y1="142" x2="215" y2="142" stroke="#38bdf8" stroke-width="3"/>
+            <line x1="120" y1="130" x2="120" y2="142" stroke="#2ea043" stroke-width="2"/>
+            <text x="55" y="156" fill="#8b98a8" font-size="8.5" text-anchor="middle">DULLAH</text>
+            <text x="100" y="156" fill="#8b98a8" font-size="8.5" text-anchor="middle">MES</text>
+            <text x="148" y="156" fill="#8b98a8" font-size="8.5" text-anchor="middle">OHOIJANG</text>
+            <!-- Ohoitel branch -> LBS Wearhir & LBS Brimob SCADA -->
+            <line x1="195" y1="142" x2="195" y2="168" stroke="#2ea043" stroke-width="2"/>
+            <text x="195" y="164" fill="#dce3ec" font-size="8.5" text-anchor="middle">OHOITEL</text>
+            <line x1="150" y1="168" x2="235" y2="168" stroke="#2ea043" stroke-width="2"/>
+            <line x1="150" y1="168" x2="150" y2="210" stroke="#2ea043" stroke-width="2" id="fline-0"/>
+            <rect x="141" y="182" width="18" height="12" fill="#2ea043" stroke="#fff" stroke-width="1" id="fbox-0"/>
+            <text x="150" y="223" fill="#dce3ec" font-size="8.5" text-anchor="middle" font-weight="bold">LBS WEARHIR</text>
+            <text x="150" y="233" fill="#38bdf8" font-size="8" text-anchor="middle">(SCADA)</text>
+
+            <line x1="235" y1="168" x2="235" y2="210" stroke="#2ea043" stroke-width="2" id="fline-1"/>
+            <rect x="226" y="182" width="18" height="12" fill="#2ea043" stroke="#fff" stroke-width="1" id="fbox-1"/>
+            <text x="235" y="223" fill="#dce3ec" font-size="8.5" text-anchor="middle" font-weight="bold">LBS BRIMOB</text>
+            <text x="235" y="233" fill="#38bdf8" font-size="8" text-anchor="middle">(SCADA)</text>
+
+            <!-- 2. NGILNGOF -->
+            <line x1="285" y1="73" x2="285" y2="108" stroke="#2ea043" stroke-width="2.5"/>
+            <rect x="238" y="108" width="94" height="22" rx="3" fill="#222934" stroke="#8b98a8"/>
+            <text x="285" y="123" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">NGILNGOF</text>
+            <line x1="285" y1="130" x2="285" y2="170" stroke="#8b98a8" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="285" y="182" fill="#8b98a8" font-size="8" text-anchor="middle">LBS Loon / Kelanit</text>
+
+            <!-- 3. LANGGUR -->
+            <line x1="395" y1="73" x2="395" y2="108" stroke="#2ea043" stroke-width="2.5"/>
+            <rect x="348" y="108" width="94" height="22" rx="3" fill="#222934" stroke="#8b98a8"/>
+            <text x="395" y="123" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">LANGGUR</text>
+            <line x1="395" y1="130" x2="395" y2="170" stroke="#8b98a8" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="395" y="182" fill="#8b98a8" font-size="8" text-anchor="middle">LBS Toko Senang / Lapas</text>
+
+            <!-- 4. DANAR -> PBO Sathean -> LBS NGABUB SCADA -->
+            <line x1="510" y1="73" x2="510" y2="108" stroke="#2ea043" stroke-width="2.5"/>
+            <rect x="468" y="108" width="84" height="22" rx="3" fill="#222934" stroke="#8b98a8"/>
+            <text x="510" y="123" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">DANAR</text>
+            <line x1="510" y1="130" x2="510" y2="182" stroke="#2ea043" stroke-width="2"/>
+            <text x="510" y="156" fill="#8b98a8" font-size="8" text-anchor="middle">PBO Sathean</text>
+            <line x1="510" y1="182" x2="510" y2="210" stroke="#2ea043" stroke-width="2" id="fline-2"/>
+            <rect x="501" y="182" width="18" height="12" fill="#2ea043" stroke="#fff" stroke-width="1" id="fbox-2"/>
+            <text x="510" y="223" fill="#dce3ec" font-size="8.5" text-anchor="middle" font-weight="bold">LBS NGABUB</text>
+            <text x="510" y="233" fill="#38bdf8" font-size="8" text-anchor="middle">(SCADA) → Elar</text>
+
+            <!-- 5. DEBUT -> LBS OHOILUK SCADA -> PBO Rumahdian -> LBS LETVUAN SCADA -->
+            <line x1="635" y1="73" x2="635" y2="108" stroke="#2ea043" stroke-width="2.5"/>
+            <rect x="593" y="108" width="84" height="22" rx="3" fill="#222934" stroke="#8b98a8"/>
+            <text x="635" y="123" fill="#dce3ec" font-size="10" text-anchor="middle" font-weight="bold">DEBUT</text>
+            <line x1="635" y1="130" x2="635" y2="162" stroke="#2ea043" stroke-width="2"/>
+            <rect x="626" y="142" width="18" height="12" fill="#2ea043" stroke="#fff" stroke-width="1" id="fbox-3"/>
+            <text x="678" y="151" fill="#dce3ec" font-size="8" text-anchor="middle" font-weight="bold">OHOILUK</text>
+            <line x1="635" y1="162" x2="635" y2="186" stroke="#2ea043" stroke-width="2" id="fline-3"/>
+            <text x="676" y="176" fill="#8b98a8" font-size="7.5" text-anchor="middle">PBO Rumahdian</text>
+            <rect x="626" y="186" width="18" height="12" fill="#2ea043" stroke="#fff" stroke-width="1" id="fbox-4"/>
+            <line x1="635" y1="198" x2="635" y2="215" stroke="#2ea043" stroke-width="2" id="fline-4"/>
+            <text x="635" y="227" fill="#dce3ec" font-size="8.5" text-anchor="middle" font-weight="bold">LBS LETVUAN</text>
+            <text x="635" y="237" fill="#38bdf8" font-size="8" text-anchor="middle">(SCADA) → Tetoat/Wab</text>
+          </svg>
+        </div>
+        <div class="lbs-grid" id="lbs-container"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr" style="gap:8px;">
+        <span>Energy Trend <small style="color:var(--muted); font-weight:400;">(Historian &amp; EMS)</small></span>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <div style="display:inline-flex; border:1px solid var(--border); border-radius:4px; overflow:hidden;">
+            <button id="tf-day" class="btn-primary" style="border:none; border-radius:0; padding:3px 9px;" onclick="setTimeframe('day')">Day</button>
+            <button id="tf-month" style="border:none; border-left:1px solid var(--border); border-radius:0; padding:3px 9px;" onclick="setTimeframe('month')">Month</button>
+            <button id="tf-year" style="border:none; border-left:1px solid var(--border); border-radius:0; padding:3px 9px;" onclick="setTimeframe('year')">Year</button>
+            <button id="tf-life" style="border:none; border-left:1px solid var(--border); border-radius:0; padding:3px 9px;" onclick="setTimeframe('life')">Lifetime</button>
+          </div>
+          <div style="display:inline-flex; align-items:center; gap:3px;">
+            <button style="padding:3px 7px;" onclick="shiftDate(-1)">&lt;</button>
+            <input type="date" id="trend-date" value="2019-06-15" onchange="applyHourDispatch(state.simHour); renderAll()" style="background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:4px; padding:2px 6px; font-size:11.5px;">
+            <button style="padding:3px 7px;" onclick="shiftDate(1)">&gt;</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <!-- Summary Progress Bars -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px;">
+          <div>
+            <div style="font-size:11.5px; margin-bottom:3px;">PV Yield: <strong id="et-pv-tot">33,60 MWh</strong></div>
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted);">
+              <span id="et-pv-pct1">100,0%</span><span id="et-pv-pct2">0,0%</span>
+            </div>
+            <div style="height:6px; background:#303946; border-radius:3px; overflow:hidden; display:flex; margin:2px 0;">
+              <div id="et-pv-bar" style="width:100%; background:#2ea043;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted);">
+              <span>Used/BESS: <strong style="color:#2ea043" id="et-pv-used">33,60 MWh</strong></span>
+              <span>Curtail: <strong id="et-pv-curt">0,00 MWh</strong></span>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:11.5px; margin-bottom:3px;">System Load: <strong id="et-load-tot">153,91 MWh</strong></div>
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:var(--muted);">
+              <span id="et-ld-pct1">21,8%</span><span id="et-ld-pct2">78,2%</span>
+            </div>
+            <div style="height:6px; background:#303946; border-radius:3px; overflow:hidden; display:flex; margin:2px 0;">
+              <div id="et-ld-bar1" style="width:22%; background:#f59e0b;"></div>
+              <div id="et-ld-bar2" style="width:78%; background:#64748b;"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:10.5px; color:var(--muted);">
+              <span>From PV+BESS: <strong style="color:#f59e0b" id="et-ld-pv">33,60 MWh</strong></span>
+              <span>From PLTD: <strong style="color:#dce3ec" id="et-ld-pltd">120,31 MWh</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="position:relative;">
+          <canvas id="trendChart" width="640" height="235"></canvas>
+          <div id="trend-tooltip" style="display:none; position:absolute; pointer-events:none; background:rgba(13,16,21,0.94); border:1px solid var(--cyan); border-radius:4px; padding:6px 8px; font-size:11px; color:#f0f6fc; z-index:10; white-space:nowrap;"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:8px; font-size:11px; color:var(--muted);">
+          <span><span style="display:inline-block;width:10px;height:3px;background:#2ea043;vertical-align:middle;margin-right:4px;"></span>PV Output</span>
+          <span><span style="display:inline-block;width:10px;height:3px;background:#38bdf8;vertical-align:middle;margin-right:4px;"></span>BESS (+Disch / -Chg)</span>
+          <span><span style="display:inline-block;width:10px;height:3px;background:#f59e0b;vertical-align:middle;margin-right:4px;"></span>System Load</span>
+          <span><span style="display:inline-block;width:10px;height:3px;background:#94a3b8;vertical-align:middle;margin-right:4px;"></span>PLTD Power</span>
+        </div>
+
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border); font-size:11.5px; text-align:center;">
+          <div class="fp-box" style="padding:6px;"><div style="color:var(--muted); font-size:10px;">BAND OPTIMAL PLTD</div><strong style="color:#7ee787;">70–90% DMN</strong></div>
+          <div class="fp-box" style="padding:6px;"><div style="color:var(--muted); font-size:10px;">CADANGAN N-1</div><strong style="color:var(--cyan);" id="ov-n1-badge">≥ 1,10 MW (30m)</strong></div>
+          <div class="fp-box" style="padding:6px;"><div style="color:var(--muted); font-size:10px;">TARGET HEMAT BBM</div><strong style="color:#7ee787;" id="ov-save-badge">−14,9% (2,25 ML/thn)</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Dock: Active PLTD Strip + Recent Alarms (Fills 1080p Viewport) -->
+  <div class="grid-2" style="margin-bottom:0;">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Active PLTD Dispatch &amp; Real-Time SFC (Top Merit Units)</span>
+        <button onclick="switchPage('pltd', document.querySelectorAll('.tab-btn')[1])" style="padding:2px 8px; font-size:11px;">Lihat Semua 17 Unit →</button>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <div class="tbl-wrap" style="max-height:175px;">
+          <table>
+            <thead><tr><th>Unit</th><th>Klaster</th><th class="num">Daya (kW)</th><th>Load %</th><th class="num">BBM (L/h)</th><th class="num">SFC</th><th>Zona</th></tr></thead>
+            <tbody id="ov-pltd-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Recent Active Alarms &amp; EMS Events (ISA-18.2)</span>
+        <button onclick="switchPage('alarms', document.querySelectorAll('.tab-btn')[4])" style="padding:2px 8px; font-size:11px;">Konsol Alarm →</button>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <div class="tbl-wrap" style="max-height:175px;">
+          <table>
+            <thead><tr><th>Waktu</th><th>Prio</th><th>Tag</th><th>Pesan</th><th>ACK</th></tr></thead>
+            <tbody id="ov-alarm-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 2: PLTD FLEET & SFC ==================== -->
+<div id="page-pltd" class="page">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Kapasitas Operasional (17 Unit)</div>
+      <div class="kpi-val">12.700 kW</div>
+      <div class="kpi-sub">Langgur 5,3 MW | Sewatama 4,0 MW | Aggreko 3,4 MW</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Unit ON / Standby</div>
+      <div class="kpi-val" id="pltd-on-count">4 / 17</div>
+      <div class="kpi-sub">4 Unit Tua Langgur (MC01,02,06,07): NO_OPS</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">SFC Rata-rata Armada PLTD</div>
+      <div class="kpi-val" id="pltd-fleet-sfc" style="color:#7ee787">0,2820 L/kWh</div>
+      <div class="kpi-sub">Willans 80% DMN: 0,282 | Sistem Target ≤ 0,245</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Total Laju BBM Saat Ini</div>
+      <div class="kpi-val" id="pltd-fuel-rate">628,5 L/h</div>
+      <div class="kpi-sub">Bahan Bakar: B20 (80% HSD : 20% Nabati, 35,3 MJ/L)</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr">
+      <span>Matriks Unit Commitment &amp; Real-Time SFC — 17 Unit Operasional</span>
+      <span style="font-size:11px; color:var(--muted);">Zona Optimal: 70–90% DMN | Warn &lt;50% | Crit &lt;40% DMN | Drift &gt;+10%</span>
+    </div>
+    <div class="panel-body" style="padding:0;">
+      <div class="tbl-wrap" style="max-height: 460px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Merit</th>
+              <th>Tag Unit</th>
+              <th>Klaster</th>
+              <th class="num">DMN (kW)</th>
+              <th class="num">Daya (kW)</th>
+              <th>Pembebanan %</th>
+              <th class="num">BBM (L/h)</th>
+              <th class="num">SFC (L/kWh)</th>
+              <th class="num">Coolant (°C)</th>
+              <th>Status Zona</th>
+              <th>Kontrol</th>
+            </tr>
+          </thead>
+          <tbody id="pltd-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr"><span>Asset Registry: 4 Unit Tua PLTD Langgur (Status: NO_OPS = 0, Non-Dispatchable)</span></div>
+    <div class="panel-body" style="color:var(--muted); font-size:12px;">
+      <code>TKK_LNG_MC01</code> (1985, NO_OPS) · <code>TKK_LNG_MC02</code> (1985, NO_OPS) · <code>TKK_LNG_MC06</code> (2000, NO_OPS) · <code>TKK_LNG_MC07</code> (2000, NO_OPS) — Dipantau status DI saja untuk konsistensi 21 unit fisik vs 17 unit Neraca Daya.
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 3: PV SYSTEM ==================== -->
+<div id="page-pvsys" class="page">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label" id="pv-kpi-lbl">Total Produksi PLTS (6 MWp)</div><div class="kpi-val" id="pv-tot-kpi" style="color:var(--amber)">3,60 MW</div><div class="kpi-sub" id="pv-kpi-sub">3 Blok Inverter @ 2.000 kWp (Curtail: 8,4%/thn)</div></div>
+    <div class="kpi-card"><div class="kpi-label">Pyranometer GHI</div><div class="kpi-val" id="wx-ghi">880 W/m²</div><div class="kpi-sub">Polling: 500 ms (NASA avg: 5,18 kWh/m²/d)</div></div>
+    <div class="kpi-card"><div class="kpi-label">Ramp Rate (dG/dt)</div><div class="kpi-val" id="wx-dgdt">+4 W/m²/s</div><div class="kpi-sub">Trigger Cloud-Passing: ≤ -100 W/m²/s</div></div>
+    <div class="kpi-card"><div class="kpi-label">Suhu Modul PV &amp; Regime</div><div class="kpi-val" id="wx-modt">46,2 °C</div><div class="kpi-sub">Cuaca: <span class="pill pill-ok" id="wx-badge">CERAH</span></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr">
+      <span id="pv-panel-hdr">Inverter Detail &amp; String Telemetry (3 × 2.000 kWp = 6 MWp)</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <span style="font-size:11.5px; color:var(--muted);">Pilih Inverter:</span>
+        <select id="pv-inv-sel" onchange="renderAll()" style="padding:4px 8px;">
+          <option value="1">TKK_PVS_INV01 (2.000 kWp)</option>
+          <option value="2">TKK_PVS_INV02 (2.000 kWp)</option>
+          <option value="3">TKK_PVS_INV03 (2.000 kWp)</option>
+        </select>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--cyan);">Real-Time String DC Input (PV1 – PV8)</div>
+      <div class="tbl-wrap" style="margin-bottom:14px;">
+        <table>
+          <thead>
+            <tr><th>String</th><th>PV1</th><th>PV2</th><th>PV3</th><th>PV4</th><th>PV5</th><th>PV6</th><th>PV7</th><th>PV8</th></tr>
+          </thead>
+          <tbody id="pv-string-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-equal">
+        <div>
+          <div style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--cyan);">Real-Time Inverter Device Data</div>
+          <table><tbody id="pv-device-tbody"></tbody></table>
+        </div>
+        <div>
+          <div style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--cyan);">Basic Information &amp; Power Control</div>
+          <table style="margin-bottom:12px;">
+            <tbody>
+              <tr><td>Device Name</td><td><strong id="pv-dev-name">TKK_PVS_INV01</strong></td></tr>
+              <tr><td>Device Type / Model</td><td><strong>Utility Central Inverter — 2000KTL-HV</strong></td></tr>
+              <tr><td>Protocol / Polling</td><td>Modbus TCP (SunSpec) — 1 s (P/Q), 5 s (kWh)</td></tr>
+              <tr><td>Grid Connection</td><td>Step-Up Trafo 0,8 kV / 20 kV (Main Busbar Tual)</td></tr>
+            </tbody>
+          </table>
+          <div class="fp-box">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span>Active Power Adjustment (Curtailment):</span>
+              <strong id="pv-curt-lbl" style="color:var(--amber);">100%</strong>
+            </div>
+            <input type="range" id="pv-curt-slider" min="0" max="100" step="5" value="100" oninput="document.getElementById('pv-curt-lbl').textContent=this.value+'%'">
+            <button class="btn-primary" style="width:100%;" id="btn-pv-curt" onclick="applyPvCurtail()">Terapkan Batas Daya Inverter</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: BESS EMS (2 MW / 4 MWh · 0.5C) ==================== -->
+<div id="page-bess" class="page">
+  <div class="panel">
+    <div class="panel-hdr">
+      <span id="bess-panel-hdr">BESS 2 MW / 4 MWh (0.5C) — Standard Utility Container &amp; PCS EMS (Polling 200 ms)</span>
+      <span class="pill pill-info" id="ems-mode-badge">AUTO EMS</span>
+    </div>
+    <div class="panel-body">
+      <div style="font-size:12px; color:var(--muted); margin-bottom:12px;" id="bess-desc-txt">
+        Konfigurasi Komersial 0.5C (Rek. Laporan): <strong>1 × Container LFP 4,0 MWh (4 × ESM Rack @ 1.000 kWh)</strong> + <strong>1 × Central PCS 2,00 MW</strong> — <em>N-1 Reserve 30-mnt = 24,9% SoC (0,997 MWh internal)</em> &amp; <em>Cloud-Passing (&lt; 200 ms)</em>.
+      </div>
+      <div class="grid-2">
+        <!-- Modular Container Rack Graphic -->
+        <div class="sld-box" style="display:flex; flex-direction:column; justify-content:space-between; padding:14px;">
+          <svg viewBox="0 0 320 225" width="100%" height="225">
+            <rect x="10" y="6" width="300" height="212" rx="6" fill="#181e27" stroke="#303946" stroke-width="1.5"/>
+            <text x="160" y="22" fill="#8b98a8" font-size="10" text-anchor="middle" font-weight="bold" id="svg-bess-cont">TKK_BESS_CONT01 (4,0 MWh LFP — 4 × 1.000 kWh · 0.5C)</text>
+            <rect x="24" y="30" width="272" height="31" rx="4" fill="#222934" stroke="#2ea043" stroke-width="1.2"/>
+            <circle cx="38" cy="45" r="3.5" fill="#2ea043"/>
+            <text x="50" y="49" fill="#dce3ec" font-size="10" font-weight="bold" id="svg-r1-lbl">ESM-1 (1.000 kWh)</text>
+            <text x="284" y="49" fill="#38bdf8" font-size="9.5" text-anchor="end" id="svg-c1">SoC: 75,0% | 29,4 °C</text>
+
+            <rect x="24" y="66" width="272" height="31" rx="4" fill="#222934" stroke="#2ea043" stroke-width="1.2"/>
+            <circle cx="38" cy="81" r="3.5" fill="#2ea043"/>
+            <text x="50" y="85" fill="#dce3ec" font-size="10" font-weight="bold" id="svg-r2-lbl">ESM-2 (1.000 kWh)</text>
+            <text x="284" y="85" fill="#38bdf8" font-size="9.5" text-anchor="end" id="svg-c2">SoC: 75,2% | 29,1 °C</text>
+
+            <rect x="24" y="102" width="272" height="31" rx="4" fill="#222934" stroke="#2ea043" stroke-width="1.2"/>
+            <circle cx="38" cy="117" r="3.5" fill="#2ea043"/>
+            <text x="50" y="121" fill="#dce3ec" font-size="10" font-weight="bold" id="svg-r3-lbl">ESM-3 (1.000 kWh)</text>
+            <text x="284" y="121" fill="#38bdf8" font-size="9.5" text-anchor="end" id="svg-c3">SoC: 74,8% | 29,6 °C</text>
+
+            <rect x="24" y="138" width="272" height="31" rx="4" fill="#222934" stroke="#2ea043" stroke-width="1.2"/>
+            <circle cx="38" cy="153" r="3.5" fill="#2ea043"/>
+            <text x="50" y="157" fill="#dce3ec" font-size="10" font-weight="bold" id="svg-r4-lbl">ESM-4 (1.000 kWh)</text>
+            <text x="284" y="157" fill="#38bdf8" font-size="9.5" text-anchor="end" id="svg-c4">SoC: 75,0% | 29,3 °C</text>
+
+            <rect x="24" y="176" width="272" height="33" rx="4" fill="#12161c" stroke="#38bdf8"/>
+            <text x="160" y="190" fill="#dce3ec" font-size="9.5" text-anchor="middle" font-weight="bold">CENTRAL PCS01 (2,00 MW / 20 kV)</text>
+            <text x="160" y="203" fill="#38bdf8" font-size="9.5" text-anchor="middle" id="svg-pcsa">+0,00 MW</text>
+          </svg>
+          <div style="display:flex; justify-content:space-around; font-size:12.5px; margin-top:8px;">
+            <span>SoC Total: <strong id="bess-soc-big" style="color:var(--cyan)">80,0%</strong></span>
+            <span>SoH: <strong>98,2%</strong></span>
+            <span>Status: <strong style="color:#7ee787">Running</strong></span>
+            <span>Door: <strong style="color:#7ee787">Closed</strong></span>
+          </div>
+          <div class="bar-bg" style="width:100%; height:8px; margin-top:6px;"><div class="bar-fill" id="bess-soc-bar" style="width:80%; background:var(--cyan);"></div></div>
+        </div>
+
+        <!-- Right: Telemetry + Control -->
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="fp-box"><div class="kpi-label">Daily Charge</div><div style="font-size:16px;font-weight:700;" id="bess-dchg">1,65 MWh</div></div>
+            <div class="fp-box"><div class="kpi-label">Daily Discharge</div><div style="font-size:16px;font-weight:700;" id="bess-ddis">1,45 MWh</div></div>
+            <div class="fp-box"><div class="kpi-label">Energi &gt;Reserve</div><div style="font-size:15px;font-weight:700;color:var(--cyan)" id="bess-eavail">1,30 MWh</div><div class="kpi-sub" id="soc-res-txt">N-1 Target ≥ 1,1 MW</div></div>
+            <div class="fp-box"><div class="kpi-label">Aux &amp; Cycles</div><div style="font-size:15px;font-weight:700;">6,2 kWh</div><div class="kpi-sub">Cycles: 87 | CO: 0 ppm</div></div>
+            <div class="fp-box"><div class="kpi-label">Suhu &amp; RH Kabin</div><div style="font-size:15px;font-weight:700;">29,4 °C</div><div class="kpi-sub">Humidity: 54,2%</div></div>
+            <div class="fp-box"><div class="kpi-label">PCS Power</div><div style="font-size:15px;font-weight:700;color:var(--cyan)" id="bess-pwr-fp">+0,00 MW</div><div class="kpi-sub" id="bess-rte-txt">Eff Round-Trip: 85% (0.5C)</div></div>
+          </div>
+
+          <div class="fp-box">
+            <div style="font-size:12px; font-weight:600; margin-bottom:4px;">Mode Operasi EMS BESS</div>
+            <select id="bess-mode" style="width:100%;" onchange="changeBessMode()">
+              <option value="AUTO">Auto EMS (N-1 Reserve + Cloud Ramp)</option>
+              <option value="SMOOTH">PV Smoothing (Cloud-Passing Buffer 200ms)</option>
+              <option value="SPIN">N-1 Spinning Reserve Standby</option>
+              <option value="MANUAL">Manual PQ Setpoint</option>
+            </select>
+          </div>
+
+          <div class="fp-box">
+            <div style="display:flex; justify-content:space-between;">
+              <span style="font-size:12px; font-weight:600;">Setpoint Daya Aktif PCS (+ Disch / - Chg)</span>
+              <strong style="color:var(--cyan); font-size:15px;" id="bess-sp-val">+0,00 MW</strong>
+            </div>
+            <input type="range" id="bess-slider" min="-2.0" max="2.0" step="0.1" value="0.0" oninput="previewBessSp(this.value)">
+            <button class="btn-primary" style="width:100%;" id="btn-apply-bess" onclick="confirmBessDispatch()">Kirim Setpoint BESS (2-Step Confirm)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 4: ALARMS & HISTORIAN ==================== -->
+<div id="page-alarms" class="page">
+  <div class="panel">
+    <div class="panel-hdr">
+      <span>Active Alarm &amp; Event Console (ISA-18.2)</span>
+      <div style="display:flex; gap:6px;">
+        <select id="alm-filter" onchange="renderAlarms()">
+          <option value="ALL">Semua Alarm</option>
+          <option value="UNACK">Belum di-ACK</option>
+          <option value="CRIT">Priority 1 (CRIT)</option>
+          <option value="WARN">Priority 2 (WARN)</option>
+        </select>
+        <button id="btn-ack-all" onclick="ackAllAlarms()">ACK Semua</button>
+      </div>
+    </div>
+    <div class="panel-body" style="padding:0;">
+      <div class="tbl-wrap" style="max-height: 290px;">
+        <table>
+          <thead>
+            <tr><th>Waktu</th><th>Prioritas</th><th>Tag SCADA</th><th>Pesan Kejadian</th><th>Status / Aksi</th></tr>
+          </thead>
+          <tbody id="alarm-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-equal">
+    <div class="panel">
+      <div class="panel-hdr"><span>Ringkasan Skenario &amp; Re-Sizing 0.5C (Slide 13, 15 &amp; 17 PPT)</span></div>
+      <div class="panel-body" style="padding:0;">
+        <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Skenario</th><th class="num">Low-Load (&lt;50%)</th><th class="num">BBM B20</th><th class="num">Hemat</th><th class="num">SFC / Payback</th></tr></thead>
+          <tbody>
+            <tr><td>0. Baseline Manual (PLTD Only)</td><td class="num">0 h (672 h &lt;N-1)</td><td class="num">1.248.000 L/bln</td><td class="num">—</td><td class="num">0,2713 L/kWh</td></tr>
+            <tr><td>A. 4 MWp + 2 MW BESS (No SCADA)</td><td class="num" style="color:var(--amber)">20 h / bln</td><td class="num">1.133.000 L/bln</td><td class="num">-9,2%</td><td class="num">0,246 L/kWh</td></tr>
+            <tr><td>B. 4 MWp + 2 MW BESS + SCADA</td><td class="num" style="color:#7ee787">0 h (70–90%)</td><td class="num">1.118.000 L/bln</td><td class="num" style="color:#7ee787">-10,4%</td><td class="num" style="color:#7ee787">0,243 L/kWh</td></tr>
+            <tr><td>C. 6 MWp + 2/4 MWh (0.5C ★)</td><td class="num" style="color:#7ee787">0 h (8,4% Curt.)</td><td class="num">-2,25 ML/thn</td><td class="num" style="color:#7ee787">-14,9%</td><td class="num" style="color:var(--cyan)">3,4–3,5 thn</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr"><span>Proteksi Kualitas Data (Plausibility Check &amp; ≥98% Completeness)</span></div>
+      <div class="panel-body" style="font-size:12px; color:var(--muted);">
+        <ul style="padding-left:16px; line-height:1.7;">
+          <li><strong>Guard 1 (Upper Limit):</strong> Tolak nilai <code>P_KW_AI &gt; 1,10 × DMN</code> (menolak *typo* historis <code>13.450 kW</code> Hari 7 &amp; <code>8.250 kW</code> pada MC05).</li>
+          <li><strong>Guard 2 (Feeder Correlation):</strong> Penurunan beban tajam ≥1,5 MW dalam &lt;5 detik dikorelasikan dengan status 5 LBS 20 kV (membedakan trip penyulang <code>2,70 MW</code> Hari 22 vs *sensor fault*).</li>
+          <li><strong>Guard 3 (Time Sync &amp; Data ≥98%):</strong> Historian disinkronkan via NTP (±10 ms), menolak interval 15-mnt dengan data &lt;98% (mengeliminasi selisih rekap <code>-0,8%</code>: 4.599 vs 4.635 MWh).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 6: DIAGNOSTICS, AUDIT & REPORT ==================== -->
+<div id="page-diag" class="page">
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Local SCADA Server</div><div class="kpi-val" style="color:#7ee787">ONLINE</div><div class="kpi-sub">On-Premise Level 3 | Island-Safe</div></div>
+    <div class="kpi-card"><div class="kpi-label">Time Sync (NTP/PTP)</div><div class="kpi-val" style="color:var(--cyan)">SYNCED</div><div class="kpi-sub">Drift: &lt; 2 ms | Stratum-1 GPS</div></div>
+    <div class="kpi-card"><div class="kpi-label">OT/DMZ Firewall</div><div class="kpi-val" style="color:#7ee787">ACTIVE</div><div class="kpi-sub">Purdue Segmentation + TLS 1.3</div></div>
+    <div class="kpi-card"><div class="kpi-label">Proteksi Grid 20 kV</div><div class="kpi-val">ARMED</div><div class="kpi-sub">UFLS (&lt;49,2 Hz) &amp; Anti-Islanding</div></div>
+  </div>
+
+  <div class="grid-equal">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Communication &amp; RTU/PLC Health Monitor</span>
+        <button id="btn-comm-fault" class="btn-warn" onclick="toggleCommFault()">Simulasi Gangguan LBS</button>
+      </div>
+      <div class="panel-body" style="padding:0;">
+        <table>
+          <thead><tr><th>Node / Subsistem</th><th>Protokol</th><th>Polling</th><th class="num">Latency</th><th>Status</th></tr></thead>
+          <tbody id="diag-comm-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-hdr">
+        <span>Automated Daily Report &amp; CSV Export (Pengganti Rekap Manual)</span>
+        <button class="btn-primary" onclick="exportDailyCSV()">⬇ Export Laporan CSV</button>
+      </div>
+      <div class="panel-body">
+        <table>
+          <tbody id="diag-report-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-hdr">
+      <span>Operator Audit Trail &amp; Sequence of Events (SOE)</span>
+      <span style="font-size:11px; color:var(--muted);">Tercatat otomatis setiap aksi kontrol, ACK, dan perubahan RBAC</span>
+    </div>
+    <div class="panel-body" style="padding:0;">
+      <div class="tbl-wrap" style="max-height: 220px;">
+        <table>
+          <thead><tr><th>Timestamp</th><th>Role RBAC</th><th>Tipe Aksi</th><th>Tag / Target</th><th>Detail Kejadian</th></tr></thead>
+          <tbody id="diag-audit-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Cluster Drill-Down Modal (Genset Visual & Metering) -->
+<div class="modal-backdrop" id="cluster-modal">
+  <div class="modal modal-lg">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div>
+        <h3 id="cluster-title" style="margin-bottom:2px;">Detail Unit &amp; Metering PLTD</h3>
+        <div id="cluster-summary" style="font-size:12px; color:var(--muted);"></div>
+      </div>
+      <button onclick="closeClusterModal()">✕ Tutup</button>
+    </div>
+    <div class="genset-grid" id="cluster-grid"></div>
+  </div>
+</div>
+
+<!-- 2-Step Confirmation Modal -->
+<div class="modal-backdrop" id="confirm-modal">
+  <div class="modal">
+    <h3 id="modal-title">Konfirmasi Perintah SCADA</h3>
+    <p id="modal-desc"></p>
+    <div class="modal-actions">
+      <button onclick="closeModal()">Batal</button>
+      <button class="btn-primary" onclick="executePendingAction()">Eksekusi Perintah</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 720 titik data beban asli Juni 2019 (24 jam x 30 hari, dalam kW) dari Electrical Data Kab Malra
+const realJune2019KW = [
+  [8420,6970,6000,6290,6420,6500,6660,6730,6650,7000,6300,7050,6930,6970,7090,6930,6800,6800,6800,6940,6900,6200,6650,6550,6600,6600,6870,5601,6180,6550],
+  [7200,6250,6660,6630,6690,9930,6160,6420,6600,6650,6710,6720,6760,6650,6610,6700,5790,6500,6400,5750,6630,6480,6420,6230,6300,6300,6350,6550,6150,6250],
+  [7000,6080,5780,6490,6530,5950,13450,6230,6380,6430,6460,6440,6550,5000,6360,6480,6300,6150,6200,5970,6410,6310,6270,6060,6050,6050,6050,6300,5900,6070],
+  [6770,6000,6150,6290,6410,5950,5980,6120,6200,6230,6200,6200,6400,4900,6300,6320,6180,6000,5920,5980,6200,6220,5900,5960,6000,5900,5970,6180,5850,5950],
+  [6570,5150,6180,6240,6090,5850,5880,6000,6150,6200,6200,6100,6230,5950,6170,6270,6070,5900,6030,5900,6050,6030,5930,5940,5400,5900,5850,6050,5900,5770],
+  [6600,5550,5950,6340,6090,5800,5880,6020,6100,5000,6230,6120,6350,6150,6100,6200,6100,5950,6030,5900,6140,6110,5930,5950,5400,5850,5850,6100,5860,5840],
+  [6400,4400,5030,6150,5760,5800,5890,6000,6100,5530,6350,6150,6370,6170,6220,6080,6130,5960,6050,5880,6120,6610,5950,6090,5600,5870,5150,6100,5980,5850],
+  [5770,5450,4800,5620,6030,5400,5450,5680,5600,5950,5980,5950,6150,5930,5880,5600,5850,5710,5780,5520,5690,5820,5710,6750,5700,5700,5700,5700,5850,5720],
+  [5780,5350,4200,5630,6310,4940,5500,5250,5700,6000,6100,6000,5800,5840,5780,5700,5860,5830,5930,5650,5410,5920,5310,5930,5700,5840,5800,5800,5590,5760],
+  [6300,5850,4350,5800,5530,5400,5720,4700,5930,6370,6510,6330,5430,6070,6000,5900,6280,6270,6330,6060,5850,5700,5750,6300,6100,6190,6080,6200,5800,5850],
+  [6280,5160,5000,5850,5500,5500,5840,5180,5960,6590,6820,6700,6500,6200,6200,5980,6700,6420,6490,6200,6440,3700,5750,6400,6230,5830,6350,5100,5950,5770],
+  [6260,6080,4250,4750,5310,5500,5900,5600,6060,6740,6940,6670,6650,6430,6350,6100,6550,6440,6500,6350,6490,2700,5750,6280,6200,5900,6470,5500,6000,5770],
+  [6380,5150,6300,5950,5230,5500,5950,5700,6060,6830,6850,6680,6830,6500,6350,6000,6650,6330,6570,6350,6000,3650,5800,6120,6200,5700,6300,5300,5100,5640],
+  [6380,4940,4560,5850,5050,5400,5910,5850,5870,6840,6860,6540,6780,6380,6330,6000,6620,4890,6540,6350,6000,3650,5650,5900,6070,5650,6240,5100,5800,5550],
+  [6350,4950,5050,5800,5050,5000,5930,5850,5870,6780,6920,6450,6670,6380,6200,5900,6640,6460,6550,6560,5900,3550,5500,5780,6020,5350,6400,5060,5550,5500],
+  [8400,5750,5260,5800,5010,5200,5680,5850,5760,6610,6750,6550,6520,6350,6080,5820,6500,6300,6360,6520,5900,4850,5400,5700,6010,5520,6220,5020,5550,5980],
+  [6250,5580,5600,5950,5100,5400,5660,5850,5770,6430,6550,6400,6350,6200,6000,5700,6350,6100,6400,6450,6150,6300,5650,5680,5930,5400,6130,5050,5500,5400],
+  [8200,6250,5950,6050,5200,5500,5640,5980,5830,6460,6700,6430,6300,6100,5960,5750,6200,5930,6300,6400,6070,6350,5840,5720,5850,5840,6160,5230,5760,5650],
+  [7670,7220,6700,7260,6480,6790,6730,7080,6930,6790,7470,6850,7480,6710,6540,6600,7070,6500,6800,7130,6630,7250,6730,6480,6600,7100,7560,6490,6740,6770],
+  [8400,7160,7700,8210,7390,7730,8100,8200,8200,8460,8650,8550,7780,8400,8330,8280,8120,8140,7650,8140,8450,8550,8140,8300,8180,8350,8400,7460,7990,7900],
+  [8300,7900,7610,8030,7240,7590,7870,8020,8150,8370,7760,8400,8390,8400,8240,8220,7930,8130,7400,8430,8350,8350,8070,7980,7880,8060,8280,7310,7770,7900],
+  [8100,7080,7700,7860,7220,7470,7710,7830,8030,8080,7370,8130,8030,7210,8100,7950,7930,8030,7200,8030,8090,7950,7790,7730,7780,7770,7980,6910,7570,7650],
+  [9050,7900,7520,7740,7050,7230,7370,7550,7750,7740,6700,7870,7750,7910,7650,7600,7600,7630,7080,7570,7520,7670,7310,7300,7280,7360,7590,6410,7040,7290],
+  [8750,7370,7330,7520,6730,6880,6960,7150,6480,7330,6780,7420,7070,7320,7300,7150,7100,7050,6700,7190,7230,6370,6970,6950,6880,6920,7290,5890,5970,7040]
+];
+const hourlyLoadAvg = [6.70,6.58,6.46,6.09,6.00,5.98,5.93,5.75,5.67,5.90,5.95,5.95,6.00,5.85,5.87,5.97,5.91,6.05,6.91,8.11,8.01,7.74,7.50,7.04];
+// Kurva dasar PLTS 4 MWp (peak ~2.4 MW, 4.2 kWh/kWp/day); skala otomatis ke 6 MWp pada mode 0.5C
+const hourlyPVBase = [0,0,0,0,0,0,0.1,0.5,1.2,1.8,2.2,2.4,2.4,2.2,1.9,1.3,0.6,0.2,0,0,0,0,0,0];
+
+const CONFIGS = {
+  '05c': {
+    pvMWp: 6, pvInvCount: 3, bessMW: 2.0, bessMWh: 4.0, rte: 0.85,
+    resByScen: { cerah: 25, berawan: 40, mendung: 30 }, // 24.9% SoC = 0.997 MWh (30-min N-1); 39.8% = 60-min
+    annualSavePct: 14.9, annualSaveML: '2,25 ML/thn', annualPvGWh: 8.28, curtNote: '8,4%/thn'
+  },
+  'demo': {
+    pvMWp: 4, pvInvCount: 2, bessMW: 2.0, bessMWh: 2.0, rte: 0.88,
+    resByScen: { cerah: 20, berawan: 55, mendung: 35 }, // 55% of 2 MWh = 1.1 MWh N-1 reserve
+    annualSavePct: 10.4, annualSaveML: '1,55 ML/thn', annualPvGWh: 6.13, curtNote: '0% Dumping'
+  }
+};
+
+// Kalibrasi Willans terkalibrasi (Westinghouse_Latex_report.pdf Eq. 8): SFC(L) = 0.1995 + 0.0661 / L
+function calcWillansSfc(loadFrac, baseSfc) {
+  const L = Math.max(0.20, Math.min(1.05, loadFrac));
+  const raw = 0.1995 + 0.0661 / L;
+  return raw * (baseSfc / 0.2656); // 0.2656 L/kWh pada L=100% DMN
+}
+
+const units = [
+  { rank:1,  id:'LNG_MC03', name:'MC 03 (CAT 3516 #3)', cluster:'Langgur',  dmn:700, p:560, baseSfc:0.2650, temp:84, on:true },
+  { rank:2,  id:'LNG_MC04', name:'MC 04 (CAT 3516 #4)', cluster:'Langgur',  dmn:700, p:560, baseSfc:0.2655, temp:85, on:true },
+  { rank:3,  id:'LNG_MC05', name:'MC 05 (CAT 3606)',    cluster:'Langgur',  dmn:900, p:720, baseSfc:0.2650, temp:86, on:true },
+  { rank:4,  id:'LNG_MC08', name:'MC 08',               cluster:'Langgur',  dmn:600, p:0,   baseSfc:0.2680, temp:42, on:false },
+  { rank:5,  id:'LNG_MC09', name:'MC 09',               cluster:'Langgur',  dmn:600, p:0,   baseSfc:0.2685, temp:41, on:false },
+  { rank:6,  id:'LNG_MC10', name:'MC 10',               cluster:'Langgur',  dmn:600, p:0,   baseSfc:0.2690, temp:40, on:false },
+  { rank:7,  id:'LNG_MC11', name:'MC 11 (MTU #423)',    cluster:'Langgur',  dmn:600, p:0,   baseSfc:0.2780, temp:40, on:false },
+  { rank:8,  id:'LNG_MC12', name:'MC 12',               cluster:'Langgur',  dmn:600, p:0,   baseSfc:0.2695, temp:39, on:false },
+  { rank:9,  id:'SEW_01',   name:'SEW-1',               cluster:'Sewatama', dmn:800, p:560, baseSfc:0.2690, temp:83, on:true },
+  { rank:10, id:'SEW_02',   name:'SEW-2',               cluster:'Sewatama', dmn:800, p:0,   baseSfc:0.2695, temp:41, on:false },
+  { rank:11, id:'SEW_03',   name:'SEW-3',               cluster:'Sewatama', dmn:800, p:0,   baseSfc:0.2700, temp:42, on:false },
+  { rank:12, id:'SEW_04',   name:'SEW-4',               cluster:'Sewatama', dmn:800, p:0,   baseSfc:0.2705, temp:40, on:false },
+  { rank:13, id:'SEW_05',   name:'SEW-5',               cluster:'Sewatama', dmn:800, p:0,   baseSfc:0.2710, temp:40, on:false },
+  { rank:14, id:'AGG_01',   name:'AGG-1',               cluster:'Aggreko',  dmn:850, p:0,   baseSfc:0.2735, temp:38, on:false },
+  { rank:15, id:'AGG_02',   name:'AGG-2',               cluster:'Aggreko',  dmn:850, p:0,   baseSfc:0.2740, temp:38, on:false },
+  { rank:16, id:'AGG_03',   name:'AGG-3',               cluster:'Aggreko',  dmn:850, p:0,   baseSfc:0.2745, temp:38, on:false },
+  { rank:17, id:'AGG_04',   name:'AGG-4 (MTU #310 +14%)', cluster:'Aggreko', dmn:850, p:0, baseSfc:0.3090, temp:38, on:false },
+];
+
+const feeders = [
+  { id:'WRH', name:'LBS Wearhir', parent:'Ekspress → Ohoitel', closed:true, kw:1350 },
+  { id:'BRM', name:'LBS Brimob',  parent:'Ekspress → Ohoitel', closed:true, kw:1280 },
+  { id:'NGB', name:'LBS Ngabub',  parent:'Danar (PBO Sathean)', closed:true, kw:1190 },
+  { id:'OHL', name:'LBS Ohoiluk', parent:'Debut (Hulu)', closed:true, kw:1120 },
+  { id:'LTV', name:'LBS Letvuan', parent:'Debut (PBO Rumahdian)', closed:true, kw:1060 },
+];
+
+let alarms = [];
+let state = {
+  cfgKey:'05c', scenario:'cerah', liveOn:true, timelapseOn:false, simHour:12,
+  loadMW:6.00, pvMW:3.60, curtMW:0.00, bessMW:0.00, soc:75.0, resPct:25, ghi:880, dgdt:4, modT:47.4, freq:50.02, volt:20.10,
+  dailyChgMWh:0.00, dailyDisMWh:0.00
+};
+let pendingAction = null;
+
+function curCfg() { return CONFIGS[state.cfgKey]; }
+
+function nowStr() { return new Date().toLocaleTimeString('id-ID', { hour12:false }); }
+
+function changeConfigMode() {
+  state.cfgKey = document.getElementById('cfg-mode').value;
+  const cfg = curCfg();
+  // Sinkronkan pilihan inverter PV (2 atau 3 blok @ 2.000 kWp)
+  const invSel = document.getElementById('pv-inv-sel');
+  invSel.innerHTML = Array.from({length: cfg.pvInvCount}, (_,i) => `<option value="${i+1}">TKK_PVS_INV0${i+1} (2.000 kWp)</option>`).join('');
+  commNodes[2].name = cfg.pvMWp === 6 ? 'PLTS 6 MWp (INV01–03)' : 'PLTS 4 MWp (INV01–02)';
+  setScenario(state.scenario);
+  logAudit('CONFIG', 'TKK_EMS_SIZING', `Skema diubah ke ${cfg.pvMWp} MWp PV + ${cfg.bessMW} MW / ${cfg.bessMWh} MWh BESS.`);
+}
+
+function switchPage(pageId, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + pageId).classList.add('active');
+  if (btn) btn.classList.add('active');
+  renderAll();
+}
+
+function addAlarm(prio, tag, msg) {
+  alarms.unshift({ id: Date.now()+Math.random(), time: nowStr(), prio, tag, msg, ack:false });
+  if (alarms.length > 40) alarms.pop();
+  renderAlarms();
+}
+
+function toggleLive() {
+  state.liveOn = !state.liveOn;
+  const btn = document.getElementById('btn-live');
+  btn.innerHTML = `<span class="live-dot ${state.liveOn?'':'paused'}" id="live-dot"></span>Live Tick: ${state.liveOn?'ON':'OFF'}`;
+  btn.className = state.liveOn ? 'btn-active' : '';
+}
+
+function toggleTimelapse() {
+  state.timelapseOn = !state.timelapseOn;
+  const btn = document.getElementById('btn-timelapse');
+  btn.className = state.timelapseOn ? 'btn-primary' : '';
+  btn.innerHTML = `${state.timelapseOn?'⏸ Pause':'▶ Time-Lapse'} 24h (<span id="sim-hour-lbl">${String(state.simHour).padStart(2,'0')}:00</span>)`;
+}
+
+function setScenario(sc) {
+  const cfg = curCfg();
+  state.scenario = sc;
+  ['cerah','berawan','mendung'].forEach(k => document.getElementById('btn-'+k).classList.remove('btn-active'));
+  document.getElementById('btn-'+sc).classList.add('btn-active');
+
+  state.resPct = cfg.resByScen[sc];
+  const resMWh = ((state.resPct / 100) * cfg.bessMWh).toFixed(2).replace('.',',');
+  if (sc === 'cerah') {
+    state.ghi = 880; state.dgdt = 3;
+    applyHourDispatch(state.simHour);
+    addAlarm('INFO', 'TKK_SYS_WX_REGIME', `Regime CERAH (${cfg.pvMWp} MWp/${cfg.bessMWh} MWh): Reserve SoC ${state.resPct}% (${resMWh} MWh).`);
+  } else if (sc === 'berawan') {
+    state.ghi = 490; state.dgdt = -45;
+    applyHourDispatch(state.simHour);
+    addAlarm('WARN', 'TKK_BES_SOC_RES', `Regime BERAWAN: Reserve SoC dinaikkan ke ${state.resPct}% (${resMWh} MWh) untuk proteksi cloud-passing.`);
+  } else {
+    state.ghi = 190; state.dgdt = -8;
+    applyHourDispatch(state.simHour);
+    addAlarm('INFO', 'TKK_SYS_EMS_DISPATCH', `Regime MENDUNG: Merit-Order PLTD aktif (70–90% DMN) + reserve BESS ${state.resPct}%.`);
+  }
+  renderAll();
+}
+
+function resetTimelapse() {
+  state.simHour = 0;
+  const lbl = document.getElementById('sim-hour-lbl');
+  if (lbl) lbl.textContent = '00:00';
+  applyHourDispatch(0);
+  renderAll();
+}
+
+function getSelectedDayLoad() {
+  const dateStr = document.getElementById('trend-date')?.value || '2019-06-15';
+  const m = dateStr.match(/^2019-06-(\d{2})$/);
+  if (m) {
+    const dayIdx = Math.max(0, Math.min(29, parseInt(m[1], 10) - 1));
+    return realJune2019KW.map(row => +(row[dayIdx] / 1000).toFixed(2));
+  }
+  return hourlyLoadAvg.slice();
+}
+
+function simulateDayDispatch(loadArr) {
+  const cfg = curCfg();
+  const pvScale = (cfg.pvMWp / 4.0) * (state.scenario==='cerah'?1.0 : state.scenario==='berawan'?0.6 : 0.25);
+  const resPct = cfg.resByScen[state.scenario];
+  const Emax = cfg.bessMWh;
+  const PpcsMax = cfg.bessMW;
+  const minPltdFloor = 2.00; // jaga minimal unit base-load & inersia sinkron
+
+  const pvAvail = hourlyPVBase.map(v => +(v * pvScale).toFixed(2));
+  const pv = [], curt = [], bess = [], pltd = [], socArr = [];
+  let soc = Math.max(resPct + 15, 75.0);
+  let chgMWh = 0, disMWh = 0;
+
+  for (let h = 0; h < 24; h++) {
+    const L = loadArr[h];
+    const PpvRaw = pvAvail[h];
+    const maxPvDirect = Math.max(0, L - minPltdFloor);
+    let PpvUsed = Math.min(PpvRaw, maxPvDirect);
+    let surplus = Math.max(0, PpvRaw - PpvUsed);
+
+    let Pbess = 0;
+    if (surplus > 0 && soc < 95) {
+      const capLeftMWh = ((95 - soc) / 100) * Emax;
+      const chg = Math.min(surplus, PpcsMax, capLeftMWh / Math.sqrt(cfg.rte));
+      Pbess = -chg;
+      PpvUsed += chg;
+      surplus -= chg;
+    } else if (PpvRaw > 1.8 && soc < 90 && Emax >= 4.0) {
+      // Peak-shifting charging di siang hari pada skema 0.5C 4 MWh
+      const capLeftMWh = ((90 - soc) / 100) * Emax;
+      const chg = Math.min(0.65, PpcsMax, capLeftMWh);
+      Pbess = -chg;
+    } else if (h >= 19 && h <= 22 && soc > resPct + 4) {
+      const availMWh = ((soc - resPct) / 100) * Emax;
+      Pbess = Math.min(PpcsMax, availMWh, Math.max(0, L - 7.10));
+    } else if (state.scenario === 'berawan' && PpvRaw > 0.3 && soc > resPct + 5) {
+      Pbess = Math.min(0.8, ((soc - resPct) / 100) * Emax, 0.4);
+    }
+
+    if (Pbess < 0) chgMWh += (-Pbess);
+    if (Pbess > 0) disMWh += Pbess;
+
+    const rteFactor = Pbess < 0 ? Math.sqrt(cfg.rte) : (1 / Math.sqrt(cfg.rte));
+    soc = Math.min(95, Math.max(resPct, +(soc - (Pbess * rteFactor / Emax) * 100).toFixed(1)));
+    const Ppltd = Math.max(minPltdFloor, +(L - PpvUsed - Pbess).toFixed(2));
+
+    pv.push(+PpvUsed.toFixed(2));
+    curt.push(+Math.max(0, PpvRaw - PpvUsed).toFixed(2));
+    bess.push(+Pbess.toFixed(2));
+    pltd.push(Ppltd);
+    socArr.push(soc);
+  }
+  return { load: loadArr, pv, pvAvail, curt, bess, pltd, socArr, chgMWh, disMWh };
+}
+
+function applyHourDispatch(hr) {
+  const hrLbl = document.getElementById('sim-hour-lbl');
+  if (hrLbl) hrLbl.textContent = String(hr).padStart(2,'0') + ':00';
+  const dayLoad = getSelectedDayLoad();
+  const sim = simulateDayDispatch(dayLoad);
+  state.loadMW = sim.load[hr];
+  state.pvMW = sim.pv[hr];
+  state.curtMW = sim.curt[hr];
+  state.bessMW = sim.bess[hr];
+  state.soc = sim.socArr[hr];
+  state.dailyChgMWh = sim.chgMWh;
+  state.dailyDisMWh = sim.disMWh;
+  state.ghi = state.pvMW > 0 ? Math.min(1050, Math.round((sim.pvAvail[hr] / (curCfg().pvMWp / 4.0)) * 365)) : 0;
+  state.modT = +(27.5 + (state.ghi / 1000) * 22.0).toFixed(1);
+
+  // Plausibility alert otomatis jika kena anomali asli 2019-06-07 jam 02:00 (13.45 MW)
+  if (state.loadMW > 11.5) {
+    addAlarm('CRIT', 'TKK_LNG_MC05_P_KW_AI', `HISTORIS ANOMALI (${document.getElementById('trend-date').value} ${String(hr).padStart(2,'0')}:00): Beban terbaca ${state.loadMW.toFixed(2)} MW (>1,1×DMN), Plausibility Check aktif!`);
+  }
+
+  const netPltdMW = sim.pltd[hr];
+  let remKW = netPltdMW * 1000;
+  units.forEach(u => {
+    if (remKW > 300) {
+      const target = Math.min(Math.round(u.dmn * 0.84), Math.max(Math.round(u.dmn * 0.70), remKW));
+      u.on = true; u.p = target; remKW -= target;
+    } else { u.on = false; u.p = 0; }
+  });
+  document.getElementById('bess-slider').value = state.bessMW;
+  document.getElementById('bess-sp-val').textContent = (state.bessMW>=0?'+':'') + state.bessMW.toFixed(2) + ' MW';
+}
+
+function triggerCloudPassing() {
+  const cfg = curCfg();
+  state.scenario = 'berawan';
+  state.resPct = cfg.resByScen.berawan;
+  state.dgdt = -142;
+  state.pvMW = Math.max(0.4, +(state.pvMW * 0.45).toFixed(2));
+  state.bessMW = Math.min(cfg.bessMW, +(state.bessMW + 1.6).toFixed(2)); // Batas PCS 2.00 MW
+  state.freq = 49.91;
+  addAlarm('WARN', 'TKK_WTH_GHI_RAMP', `CLOUD-PASSING! dG/dt = -142 W/m²/s. BESS 2 MW merespons <200 ms, Reserve SoC -> ${state.resPct}%.`);
+  renderAll();
+}
+
+function triggerTypoTest() {
+  addAlarm('CRIT', 'TKK_LNG_MC05_P_KW_AI', 'PLAUSIBILITY REJECT: Anomali 13.450 kW (13,45 MW > 1,1×900 kW DMN) ditolak! Kualitas tag = BAD_QUALITY.');
+  renderAll();
+}
+
+// Live 1-second simulation tick
+setInterval(() => {
+  document.getElementById('clock-txt').textContent = new Date().toLocaleString('id-ID');
+  if (!state.liveOn) return;
+
+  if (state.timelapseOn) {
+    state.simHour = (state.simHour + 1) % 24;
+    const lbl = document.getElementById('sim-hour-lbl');
+    if (lbl) lbl.textContent = String(state.simHour).padStart(2,'0') + ':00';
+    applyHourDispatch(state.simHour);
+  } else {
+    const cfg = curCfg();
+    const jitter = (Math.random() - 0.5) * 0.08;
+    state.loadMW = +(Math.max(4.2, state.loadMW + jitter)).toFixed(2);
+    if (state.pvMW > 0.1) state.pvMW = +(Math.max(0.1, state.pvMW + (Math.random()-0.5)*0.12)).toFixed(2);
+    state.ghi = state.pvMW > 0 ? Math.min(1050, Math.round((state.pvMW / (cfg.pvMWp / 4.0)) * 365 + (Math.random()-0.5)*14)) : 0;
+    state.modT = +(27.5 + (state.ghi / 1000) * 22.0).toFixed(1);
+    state.dgdt = state.pvMW > 0 ? Math.round((Math.random()-0.5)*18) : 0;
+    state.freq = +(50.00 + (Math.random()-0.5)*0.05).toFixed(2);
+    state.volt = +(20.10 + (Math.random()-0.5)*0.08).toFixed(2);
+
+    // Integrasi SoC akurat terhadap kapasitas E_MWh aktif (4.0 atau 2.0 MWh)
+    state.soc = Math.min(95, Math.max(10, +(state.soc - (state.bessMW / cfg.bessMWh) * 0.15).toFixed(1)));
+    units.forEach(u => {
+      if (u.on) {
+        u.p = Math.min(u.dmn, Math.max(200, Math.round(u.p + (Math.random()-0.5)*14)));
+        u.temp = Math.min(94, Math.max(78, +(u.temp + (Math.random()-0.5)*0.4).toFixed(1)));
+      }
+    });
+  }
+  renderAll();
+}, 1000);
+
+function calcMetrics() {
+  let pltdKW = 0, fuelLh = 0, onCnt = 0;
+  units.forEach(u => {
+    if (u.on) {
+      onCnt++; pltdKW += u.p;
+      const pct = u.p / u.dmn;
+      u.sfcRt = calcWillansSfc(pct, u.baseSfc);
+      fuelLh += u.p * u.sfcRt;
+    } else { u.sfcRt = 0; }
+  });
+  const fleetSfc = pltdKW > 0 ? fuelLh / pltdKW : 0;
+  const effSfc = state.loadMW > 0 ? fuelLh / (state.loadMW * 1000) : 0;
+  return { pltdKW, fuelLh, onCnt, fleetSfc, effSfc };
+}
+
+function renderAll() {
+  const cfg = curCfg();
+  const m = calcMetrics();
+
+  // Sinkronkan label konfigurasi di Tabs, SLD, PV, BESS
+  document.getElementById('tab-pv').textContent = `3. PV System (${cfg.pvMWp} MWp)`;
+  document.getElementById('tab-bess').textContent = `4. BESS EMS (${cfg.bessMW} MW / ${cfg.bessMWh} MWh)`;
+  document.getElementById('kpi-pv-lbl').textContent = `Produksi PLTS (${cfg.pvMWp} MWp)`;
+  document.getElementById('kpi-bess-lbl').textContent = cfg.bessMWh === 4 ? 'BESS (2 MW / 4 MWh · 0.5C)' : 'BESS (2 MW / 2 MWh · 1C Demo)';
+  document.getElementById('svg-pv-hdr').textContent = cfg.pvMWp === 6 ? 'PLTS 6 MWp (0.5C) ▾' : 'PLTS 4 MWp (DEMO) ▾';
+  document.getElementById('svg-bess-hdr').textContent = cfg.bessMWh === 4 ? 'BESS 2 MW / 4 MWh (0.5C) ▾' : 'BESS 2 MW / 2 MWh ▾';
+  document.getElementById('ov-n1-badge').textContent = `≥ 1,10 MW (${cfg.bessMWh===4?'30m':'Demo'})`;
+  document.getElementById('ov-save-badge').textContent = `−${cfg.annualSavePct.toFixed(1).replace('.',',')}% (${cfg.annualSaveML})`;
+
+  // Page 1 KPIs
+  document.getElementById('kpi-load').textContent = state.loadMW.toFixed(2).replace('.',',') + ' MW';
+  document.getElementById('kpi-load-sub').textContent = `Jam Simulasi: ${String(state.simHour).padStart(2,'0')}:00 WIT`;
+  document.getElementById('kpi-pv').textContent = state.pvMW.toFixed(2).replace('.',',') + ' MW';
+  const instCurtPct = (state.pvMW + state.curtMW) > 0.01 ? ((state.curtMW / (state.pvMW + state.curtMW)) * 100) : 0;
+  document.getElementById('kpi-pv-sub').textContent = `GHI: ${state.ghi} W/m² | Curtail: ${instCurtPct.toFixed(1).replace('.',',')}%`;
+  document.getElementById('kpi-pltd').textContent = (m.pltdKW/1000).toFixed(2).replace('.',',') + ' MW';
+  document.getElementById('kpi-pltd-sub').textContent = `${m.onCnt} Unit ON | Merit-Order Willans`;
+  document.getElementById('kpi-bess').textContent = (state.bessMW>=0?'+':'') + state.bessMW.toFixed(2).replace('.',',') + ' MW';
+  document.getElementById('kpi-bess-sub').textContent = `SoC: ${state.soc.toFixed(1)}% | Reserve: ${state.resPct}%`;
+  document.getElementById('kpi-sfc').textContent = m.effSfc.toFixed(4).replace('.',',') + ' L/kWh';
+  document.getElementById('kpi-freq').textContent = state.freq.toFixed(2).replace('.',',') + ' Hz';
+  document.getElementById('kpi-volt').textContent = `Busbar: ${state.volt.toFixed(2)} kV | Scan: 200ms`;
+
+  const lngKW = units.filter(u=>u.cluster==='Langgur' && u.on).reduce((s,u)=>s+u.p, 0);
+  const sewAggKW = m.pltdKW - lngKW;
+  const svgLng = document.getElementById('svg-lng');
+  if (svgLng) svgLng.textContent = (lngKW/1000).toFixed(2).replace('.',',') + ' MW';
+  document.getElementById('svg-pltd').textContent = `Sew+Agg: ${(sewAggKW/1000).toFixed(2).replace('.',',')} MW`;
+  document.getElementById('svg-pv').textContent = `PLTS: ${state.pvMW.toFixed(2).replace('.',',')} MW`;
+  document.getElementById('svg-bess').textContent = `BESS: ${(state.bessMW>=0?'+':'')}${state.bessMW.toFixed(2).replace('.',',')} MW`;
+
+  // Page 2 KPIs & Table
+  document.getElementById('pltd-on-count').textContent = `${m.onCnt} / 17`;
+  document.getElementById('pltd-fleet-sfc').textContent = m.fleetSfc.toFixed(4).replace('.',',') + ' L/kWh';
+  document.getElementById('pltd-fuel-rate').textContent = m.fuelLh.toFixed(1).replace('.',',') + ' L/h';
+
+  const ro = document.getElementById('rbac-role').value === 'viewer';
+  const activeUnits = units.filter(u => u.on);
+  const ovPltd = document.getElementById('ov-pltd-tbody');
+  if (ovPltd) ovPltd.innerHTML = (activeUnits.length ? activeUnits : units.slice(0,4)).slice(0,5).map(u => {
+    const pct = u.on ? Math.round((u.p / u.dmn)*100) : 0;
+    const col = !u.on ? '#444' : pct<40 ? 'var(--red)' : pct<50 ? 'var(--amber)' : pct<=90 ? 'var(--green)' : 'var(--red)';
+    const sts = !u.on ? '<span style="color:var(--muted)">STANDBY</span>' : pct<40 ? '<span style="color:var(--red)">CRIT &lt;40%</span>' : pct<50 ? '<span style="color:var(--amber)">WARN &lt;50%</span>' : '<span style="color:#7ee787">OPTIMAL</span>';
+    return `<tr><td><strong>${u.name}</strong></td><td>${u.cluster}</td><td class="num">${u.on?u.p:'—'}</td><td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div> ${pct}%</td><td class="num">${u.on?(u.p*u.sfcRt).toFixed(1):'—'}</td><td class="num">${u.on?u.sfcRt.toFixed(4):'—'}</td><td>${sts}</td></tr>`;
+  }).join('');
+
+  document.getElementById('pltd-tbody').innerHTML = units.map(u => {
+    const pct = u.on ? Math.round((u.p / u.dmn)*100) : 0;
+    const drift = u.on && m.fleetSfc > 0 && ((u.sfcRt - m.fleetSfc) / m.fleetSfc) > 0.10;
+    const col = !u.on ? '#444' : pct<40 ? 'var(--red)' : pct<50 ? 'var(--amber)' : (pct<=90 && !drift) ? 'var(--green)' : 'var(--amber)';
+    const sts = !u.on ? '<span style="color:var(--muted)">STANDBY</span>'
+      : pct<40 ? '<span style="color:var(--red)">CRIT (&lt;40%)</span>'
+      : pct<50 ? '<span style="color:var(--amber)">WARN (&lt;50%)</span>'
+      : drift ? '<span style="color:var(--amber)">DRIFT &gt;+10%</span>'
+      : pct<=90 ? '<span style="color:#7ee787">OPTIMAL (70–90%)</span>'
+      : '<span style="color:var(--red)">HIGH (&gt;90%)</span>';
+    return `<tr>
+      <td>#${u.rank}</td><td><strong>${u.name}</strong></td><td>${u.cluster}</td>
+      <td class="num">${u.dmn}</td><td class="num">${u.on?u.p:'—'}</td>
+      <td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div> ${pct}%</td>
+      <td class="num">${u.on?(u.p*u.sfcRt).toFixed(1):'—'}</td>
+      <td class="num">${u.on?u.sfcRt.toFixed(4):'—'}</td>
+      <td class="num">${u.temp.toFixed(1)}</td>
+      <td>${sts}</td>
+      <td><button ${ro?'disabled':''} class="${u.on?'btn-danger':'btn-primary'}" onclick="askUnitToggle('${u.id}')">${u.on?'Stop':'Start'}</button></td>
+    </tr>`;
+  }).join('');
+
+  // Feeders
+  document.getElementById('lbs-container').innerHTML = feeders.map((f, idx) => {
+    const col = f.closed ? '#2ea043' : '#ef4444';
+    const fline = document.getElementById('fline-'+idx);
+    const fbox = document.getElementById('fbox-'+idx);
+    if (fline) fline.setAttribute('stroke', col);
+    if (fbox) fbox.setAttribute('fill', col);
+    return `<div class="lbs-card ${f.closed?'closed':'open'}">
+      <div style="font-weight:600;">${f.name}</div>
+      <div style="font-size:10px; color:var(--cyan);">${f.parent}</div>
+      <div style="font-size:11px; color:var(--muted); margin:2px 0;">${f.closed ? f.kw+' kW' : 'OPEN (0 kW)'}</div>
+      <button ${ro?'disabled':''} style="width:100%; margin-top:4px;" onclick="askLbsToggle('${f.id}')">${f.closed?'Open':'Close'}</button>
+    </div>`;
+  }).join('');
+
+  // Page 3 PV & Page 4 BESS
+  document.getElementById('pv-kpi-lbl').textContent = `Total Produksi PLTS (${cfg.pvMWp} MWp)`;
+  document.getElementById('pv-kpi-sub').textContent = `${cfg.pvInvCount} Blok Inverter @ 2.000 kWp (Curtail: ${cfg.curtNote})`;
+  document.getElementById('pv-panel-hdr').textContent = `Inverter Detail & String Telemetry (${cfg.pvInvCount} × 2.000 kWp = ${cfg.pvMWp} MWp)`;
+  const pvTotKpi = document.getElementById('pv-tot-kpi');
+  if (pvTotKpi) pvTotKpi.textContent = state.pvMW.toFixed(2).replace('.',',') + ' MW';
+  const pvDevName = document.getElementById('pv-dev-name');
+  if (pvDevName) pvDevName.textContent = 'TKK_PVS_INV0' + (document.getElementById('pv-inv-sel')?.value || '1');
+  document.getElementById('wx-ghi').textContent = state.ghi + ' W/m²';
+  document.getElementById('wx-modt').textContent = state.modT.toFixed(1).replace('.',',') + ' °C';
+  document.getElementById('wx-dgdt').textContent = (state.dgdt>=0?'+':'') + state.dgdt + ' W/m²/s';
+  document.getElementById('wx-badge').textContent = state.scenario.toUpperCase();
+
+  document.getElementById('bess-panel-hdr').textContent = cfg.bessMWh === 4
+    ? 'BESS 2 MW / 4 MWh (0.5C) — Standard Utility Container & PCS EMS (Polling 200 ms)'
+    : 'BESS 2 MW / 2 MWh (1C Demo) — Utility Container & PCS EMS (Polling 200 ms)';
+  document.getElementById('bess-desc-txt').innerHTML = cfg.bessMWh === 4
+    ? 'Konfigurasi Komersial 0.5C (Rek. Laporan): <strong>1 × Container LFP 4,0 MWh (4 × ESM Rack @ 1.000 kWh)</strong> + <strong>1 × Central PCS 2,00 MW</strong> — <em>N-1 Reserve 30-mnt = 24,9% SoC (0,997 MWh internal)</em> &amp; <em>Cloud-Passing (&lt; 200 ms)</em>.'
+    : 'Konfigurasi Baseline Juni 2019 (1C): <strong>1 × Container LFP 2,0 MWh (4 × ESM Rack @ 500 kWh)</strong> + <strong>1 × Central PCS 2,00 MW</strong> — <em>N-1 Spinning Reserve (≥ 1,1 MW)</em> &amp; <em>Cloud-Passing (&lt; 200 ms)</em>.';
+  const rackKwh = cfg.bessMWh === 4 ? '1.000 kWh' : '500 kWh';
+  document.getElementById('svg-bess-cont').textContent = `TKK_BESS_CONT01 (${cfg.bessMWh.toFixed(1).replace('.',',')} MWh LFP — 4 × ${rackKwh} · ${cfg.bessMWh===4?'0.5C':'1C'})`;
+  for (let r=1; r<=4; r++) document.getElementById('svg-r'+r+'-lbl').textContent = `ESM-${r} (${rackKwh})`;
+  document.getElementById('bess-rte-txt').textContent = `Eff Round-Trip: ${Math.round(cfg.rte*100)}% (${cfg.bessMWh===4?'0.5C':'1C'})`;
+
+  document.getElementById('bess-dchg').textContent = state.dailyChgMWh.toFixed(2).replace('.',',') + ' MWh';
+  document.getElementById('bess-ddis').textContent = state.dailyDisMWh.toFixed(2).replace('.',',') + ' MWh';
+  document.getElementById('bess-soc-big').textContent = state.soc.toFixed(1).replace('.',',') + '%';
+  document.getElementById('bess-soc-bar').style.width = state.soc + '%';
+  const eAvail = Math.max(0, (state.soc - state.resPct) / 100 * cfg.bessMWh);
+  document.getElementById('bess-eavail').textContent = eAvail.toFixed(2).replace('.',',') + ' MWh';
+  document.getElementById('soc-res-txt').textContent = `Res: ${state.resPct}% (${((state.resPct/100)*cfg.bessMWh).toFixed(2)} MWh)`;
+  document.getElementById('bess-pwr-fp').textContent = (state.bessMW>=0?'+':'') + state.bessMW.toFixed(2).replace('.',',') + ' MW';
+
+  const pcsEl = document.getElementById('svg-pcsa');
+  if (pcsEl) pcsEl.textContent = (state.bessMW>=0?'+':'') + state.bessMW.toFixed(2).replace('.',',') + ' MW';
+  document.getElementById('svg-c1').textContent = `SoC: ${state.soc.toFixed(1)}% | 29,4 °C`;
+  document.getElementById('svg-c2').textContent = `SoC: ${Math.min(100,state.soc+0.2).toFixed(1)}% | 29,1 °C`;
+  document.getElementById('svg-c3').textContent = `SoC: ${Math.max(0,state.soc-0.2).toFixed(1)}% | 29,6 °C`;
+  document.getElementById('svg-c4').textContent = `SoC: ${state.soc.toFixed(1)}% | 29,3 °C`;
+
+  const invP = Math.round((state.pvMW * 1000) / cfg.pvInvCount);
+  const hasSun = invP > 10;
+  const vdc = hasSun ? Math.round(1080 + (state.ghi / 1000) * 90) : 0;
+  const idc = hasSun ? +((invP * 1000) / (8 * vdc)).toFixed(1) : 0;
+  document.getElementById('pv-string-tbody').innerHTML =
+    `<tr><td><strong>Input V (V)</strong></td>${Array(8).fill(0).map((_,i)=>`<td class="num">${hasSun?(vdc+(i%3)*4):0}</td>`).join('')}</tr>` +
+    `<tr><td><strong>Input I (A)</strong></td>${Array(8).fill(0).map((_,i)=>`<td class="num">${hasSun?(idc+(i%2)*0.4).toFixed(1):'0,0'}</td>`).join('')}</tr>`;
+
+  const invSts = hasSun ? '<span style="color:#7ee787">Grid Connected</span>' : '<span style="color:var(--muted)">Standby : no sunlight</span>';
+  const iac = hasSun ? (invP / (1.732 * 0.8 * 0.99)).toFixed(1) : '0,0';
+  document.getElementById('pv-device-tbody').innerHTML = `
+    <tr><td>Status Inverter</td><td><strong>${invSts}</strong></td><td>Daily Energy</td><td class="num"><strong>${(invP*0.0052*1000).toFixed(1)} kWh</strong></td></tr>
+    <tr><td>Active Power</td><td class="num"><strong>${invP} kW</strong></td><td>Rated Power</td><td class="num"><strong>2.000 kW</strong></td></tr>
+    <tr><td>Reactive Power</td><td class="num">0,0 kVAR</td><td>Power Factor</td><td class="num">${hasSun?'0,998':'0,000'}</td></tr>
+    <tr><td>Grid Freq / V_AC</td><td class="num">${state.freq.toFixed(2)} Hz / 800 V</td><td>Phase A/B/C Current</td><td class="num">${iac} A</td></tr>
+    <tr><td>Internal Temp</td><td class="num">${hasSun?'51,4 °C':'31,2 °C'}</td><td>Insulation Res</td><td class="num">1,850 MΩ</td></tr>`;
+
+  renderAlarms();
+  drawChart();
+  renderClusterModal();
+  renderDiag();
+}
+
+let activeClusterModal = null;
+function openClusterModal(key) {
+  activeClusterModal = key;
+  document.getElementById('cluster-modal').style.display = 'flex';
+  renderClusterModal();
+}
+function closeClusterModal() {
+  activeClusterModal = null;
+  document.getElementById('cluster-modal').style.display = 'none';
+}
+
+function gensetSvg(strokeCol, isRunning) {
+  return `<svg viewBox="0 0 110 46" width="100%" height="44" style="margin-bottom:4px;">
+    <rect x="6" y="10" width="54" height="26" rx="3" fill="#14181f" stroke="${strokeCol}" stroke-width="1.6"/>
+    <rect x="12" y="4" width="12" height="6" rx="1" fill="${strokeCol}"/>
+    <line x1="14" y1="18" x2="52" y2="18" stroke="${strokeCol}" stroke-width="1.2" opacity="0.6"/>
+    <line x1="14" y1="24" x2="52" y2="24" stroke="${strokeCol}" stroke-width="1.2" opacity="0.6"/>
+    <rect x="60" y="18" width="8" height="10" fill="${strokeCol}"/>
+    <circle cx="84" cy="23" r="13" fill="#14181f" stroke="${strokeCol}" stroke-width="1.8"/>
+    <text x="84" y="27" fill="${strokeCol}" font-size="11" text-anchor="middle" font-weight="bold">G</text>
+    ${isRunning ? `<circle cx="14" cy="30" r="2.5" fill="#2ea043"/>` : ''}
+  </svg>`;
+}
+
+function renderClusterModal() {
+  if (!activeClusterModal) return;
+  const isLng = activeClusterModal === 'Langgur';
+  const list = units.filter(u => isLng ? u.cluster === 'Langgur' : (u.cluster === 'Sewatama' || u.cluster === 'Aggreko'));
+  const totKW = list.reduce((s,u)=>s+(u.on?u.p:0), 0);
+  const totDMN = list.reduce((s,u)=>s+u.dmn, 0);
+  const totFuel = list.reduce((s,u)=>s+(u.on?u.p*u.sfcRt:0), 0);
+  const onCnt = list.filter(u=>u.on).length;
+  const ro = document.getElementById('rbac-role').value === 'viewer';
+
+  document.getElementById('cluster-title').textContent = isLng
+    ? 'PLTD Langgur — Detail Genset & Metering (8 Aktif + 4 NO_OPS)'
+    : 'PLTD Sewatama (5 Unit) & Aggreko (4 Unit) — Detail Genset & Metering';
+  document.getElementById('cluster-summary').innerHTML =
+    `Total Daya: <strong style="color:#7ee787">${(totKW/1000).toFixed(2)} MW</strong> / ${(totDMN/1000).toFixed(2)} MW DMN · ` +
+    `Unit ON: <strong>${onCnt}/${list.length}</strong> · Laju BBM: <strong>${totFuel.toFixed(1)} L/h</strong> · ` +
+    `SFC Klaster: <strong>${totKW>0?(totFuel/totKW).toFixed(4):'—'} L/kWh</strong>`;
+
+  let html = list.map(u => {
+    const pct = u.on ? Math.round((u.p / u.dmn) * 100) : 0;
+    const isPart = u.on && pct < 40;
+    const col = !u.on ? '#64748b' : isPart ? '#f59e0b' : '#2ea043';
+    const cls = !u.on ? '' : isPart ? 'partload' : 'on';
+    const fuel = u.on ? (u.p * u.sfcRt).toFixed(1) : '0,0';
+    return `<div class="gs-card ${cls}">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <strong>${u.name} <small style="color:var(--muted)">(${u.cluster})</small></strong>
+        <span class="pill ${!u.on?'pill-info':isPart?'pill-warn':'pill-ok'}">${!u.on?'STANDBY':isPart?'PART-LOAD':'RUN'}</span>
+      </div>
+      ${gensetSvg(col, u.on)}
+      <div style="font-size:11.5px; display:grid; grid-template-columns:1fr 1fr; gap:3px 6px; margin-bottom:6px;">
+        <span>Daya: <strong>${u.on?u.p:0} kW</strong></span>
+        <span>DMN: <strong>${u.dmn} kW</strong></span>
+        <span>Load: <strong style="color:${col}">${pct}%</strong></span>
+        <span>BBM: <strong>${fuel} L/h</strong></span>
+        <span>SFC: <strong>${u.on?u.sfcRt.toFixed(4):'—'}</strong></span>
+        <span>Cool: <strong>${u.temp.toFixed(1)} °C</strong></span>
+      </div>
+      <div class="bar-bg" style="width:100%; height:6px; margin-bottom:6px;"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      <button ${ro?'disabled':''} style="width:100%;" class="${u.on?'btn-danger':'btn-primary'}" onclick="askUnitToggle('${u.id}')">${u.on?'Stop Unit':'Start Unit'}</button>
+    </div>`;
+  }).join('');
+
+  if (isLng) {
+    ['MC 01 (1985)', 'MC 02 (1985)', 'MC 06 (2000)', 'MC 07 (2000)'].forEach(name => {
+      html += `<div class="gs-card noops">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <strong>${name}</strong><span class="pill" style="background:#334155;color:#cbd5e1;">NO_OPS</span>
+        </div>
+        ${gensetSvg('#475569', false)}
+        <div style="font-size:11px; color:var(--muted);">Unit tua non-operasional (NO_OPS = 0). Tidak masuk Neraca Daya &amp; Dispatch Pool.</div>
+      </div>`;
+    });
+  }
+  document.getElementById('cluster-grid').innerHTML = html;
+}
+
+function renderAlarms() {
+  const ro = document.getElementById('rbac-role')?.value === 'viewer';
+  const filter = document.getElementById('alm-filter').value;
+  const unack = alarms.filter(a => !a.ack && a.prio !== 'INFO');
+  const banner = document.getElementById('alarm-banner');
+  if (unack.length > 0) {
+    banner.className = 'alarm-banner';
+    document.getElementById('alarm-banner-text').innerHTML = `<span class="pill pill-crit">${unack.length} UNACK</span> <strong>${unack[0].tag}</strong>: ${unack[0].msg}`;
+  } else {
+    banner.className = 'alarm-banner ok';
+    document.getElementById('alarm-banner-text').textContent = 'STATUS SISTEM NORMAL — Tidak ada alarm aktif yang belum di-ACK.';
+  }
+  const ovAlm = document.getElementById('ov-alarm-tbody');
+  if (ovAlm) ovAlm.innerHTML = alarms.slice(0,4).map(a => {
+    const b = a.prio==='CRIT'?'pill-crit':a.prio==='WARN'?'pill-warn':'pill-info';
+    return `<tr><td>${a.time}</td><td><span class="pill ${b}">${a.prio}</span></td><td><code>${a.tag}</code></td><td style="white-space:normal;">${a.msg}</td><td>${a.ack?'<span style="color:var(--muted)">ACK</span>':`<button ${ro?'disabled':''} onclick="ackAlarm(${a.id})">ACK</button>`}</td></tr>`;
+  }).join('');
+
+  const list = alarms.filter(a => filter==='ALL' ? true : filter==='UNACK' ? !a.ack : a.prio===filter);
+  document.getElementById('alarm-tbody').innerHTML = list.map(a => {
+    const b = a.prio==='CRIT'?'pill-crit':a.prio==='WARN'?'pill-warn':'pill-info';
+    return `<tr>
+      <td>${a.time}</td><td><span class="pill ${b}">${a.prio}</span></td><td><code>${a.tag}</code></td>
+      <td style="white-space:normal;">${a.msg}</td>
+      <td>${a.ack?'<span style="color:var(--muted)">ACK</span>':`<button ${ro?'disabled':''} onclick="ackAlarm(${a.id})">ACK</button>`}</td>
+    </tr>`;
+  }).join('');
+}
+
+let auditLog = [
+  { time: nowStr(), role: 'SYSTEM', type: 'BOOT', tag: 'TKK_SCADA_SRV01', detail: 'Local On-Premise SCADA Server & Historian aktif (NTP Synced).' }
+];
+const commNodes = [
+  { name:'BESS PCS01 & BMS (0.5C)', proto:'Modbus TCP / IEC 61850', poll:'200 ms', lat:'4 ms', ok:true },
+  { name:'Weather Station (GHI)', proto:'Modbus TCP', poll:'500 ms', lat:'8 ms', ok:true },
+  { name:'PLTS 6 MWp (INV01–03)', proto:'Modbus TCP (SunSpec)', poll:'1 s / 5 s', lat:'12 ms', ok:true },
+  { name:'PLTD 17 Unit PLC/ECU', proto:'Modbus TCP', poll:'1 s / 2 s', lat:'14 ms', ok:true },
+  { name:'LBS SCADA (5 Feeder 20 kV)', proto:'IEC 60870-5-104 (VPN)', poll:'2 s', lat:'42 ms', ok:true },
+];
+
+function logAudit(type, tag, detail) {
+  const role = document.getElementById('rbac-role')?.value.toUpperCase() || 'OPERATOR';
+  auditLog.unshift({ time: nowStr(), role, type, tag, detail });
+  if (auditLog.length > 40) auditLog.pop();
+}
+
+function toggleCommFault() {
+  const lbs = commNodes[4];
+  lbs.ok = !lbs.ok;
+  lbs.lat = lbs.ok ? '42 ms' : 'TIMEOUT';
+  if (!lbs.ok) addAlarm('CRIT', 'TKK_FDR_COMM_STS', 'COMM LOSS: Koneksi IEC 60870-5-104 ke LBS Feeder terputus (BAD_QUALITY).');
+  else addAlarm('INFO', 'TKK_FDR_COMM_STS', 'Koneksi IEC 60870-5-104 ke LBS Feeder pulih normal.');
+  logAudit('DIAG', 'TKK_FDR_COMM_STS', lbs.ok ? 'Pemulihan komunikasi LBS' : 'Simulasi Comm Loss LBS');
+  renderAll();
+}
+
+function estimateDayWillansFuelL(pltdArr) {
+  let totL = 0;
+  pltdArr.forEach(mw => {
+    let remKW = mw * 1000;
+    units.forEach(u => {
+      if (remKW > 300) {
+        const p = Math.min(Math.round(u.dmn * 0.84), Math.max(Math.round(u.dmn * 0.70), remKW));
+        totL += p * calcWillansSfc(p / u.dmn, u.baseSfc);
+        remKW -= p;
+      }
+    });
+  });
+  return totL;
+}
+
+function renderDiag() {
+  const cfg = curCfg();
+  const diagActive = document.getElementById('page-diag')?.classList.contains('active');
+  const ct = document.getElementById('diag-comm-tbody');
+  if (ct && diagActive) ct.innerHTML = commNodes.map(n => `<tr>
+    <td><strong>${n.name}</strong></td><td>${n.proto}</td><td>${n.poll}</td>
+    <td class="num">${n.ok ? (parseInt(n.lat,10)||10) + Math.floor(Math.random()*3) + ' ms' : 'TIMEOUT'}</td>
+    <td><span class="pill ${n.ok?'pill-ok':'pill-crit'}">${n.ok?'GOOD':'BAD_QUALITY'}</span></td>
+  </tr>`).join('');
+
+  const sim = simulateDayDispatch(getSelectedDayLoad());
+  const totLoadMWh = sim.load.reduce((a,b)=>a+b,0);
+  const totPvMWh = sim.pv.reduce((a,b)=>a+b,0);
+  const totCurtMWh = sim.curt.reduce((a,b)=>a+b,0);
+  const totPltdMWh = sim.pltd.reduce((a,b)=>a+b,0);
+  const bbmLiter = estimateDayWillansFuelL(sim.pltd);
+  const baseLiter = totLoadMWh * 1000 * 0.2713;
+  const hematL = Math.max(0, baseLiter - bbmLiter);
+  const sfcEff = totLoadMWh > 0 ? bbmLiter / (totLoadMWh * 1000) : 0;
+  const rt = document.getElementById('diag-report-tbody');
+  if (rt) rt.innerHTML = `
+    <tr><td>Tanggal Data Historis</td><td class="num"><strong>${document.getElementById('trend-date').value}</strong></td></tr>
+    <tr><td>Total Energi Beban (24 Jam)</td><td class="num"><strong>${totLoadMWh.toFixed(2)} MWh</strong></td></tr>
+    <tr><td>Kontribusi PLTS (${cfg.pvMWp} MWp, Curtail ${totCurtMWh.toFixed(2)} MWh)</td><td class="num" style="color:#7ee787"><strong>${totPvMWh.toFixed(2)} MWh</strong></td></tr>
+    <tr><td>Kontribusi PLTD (Merit-Order Willans)</td><td class="num"><strong>${totPltdMWh.toFixed(2)} MWh</strong></td></tr>
+    <tr><td>Konsumsi BBM B20 (Willans EMS)</td><td class="num"><strong>${bbmLiter.toFixed(0)} L</strong></td></tr>
+    <tr><td>Hemat BBM vs Baseline (0,2713)</td><td class="num" style="color:#7ee787"><strong>-${hematL.toFixed(0)} L (${baseLiter>0?((hematL/baseLiter)*100).toFixed(1):'0.0'}%)</strong></td></tr>
+    <tr><td>SFC Sistem Efektif (Target ≤0,245)</td><td class="num" style="color:var(--cyan)"><strong>${sfcEff.toFixed(4)} L/kWh</strong></td></tr>`;
+
+  const at = document.getElementById('diag-audit-tbody');
+  if (at) at.innerHTML = auditLog.map(a => `<tr>
+    <td>${a.time}</td><td><span class="pill pill-info">${a.role}</span></td><td><strong>${a.type}</strong></td>
+    <td><code>${a.tag}</code></td><td>${a.detail}</td>
+  </tr>`).join('');
+}
+
+function exportDailyCSV() {
+  const dateStr = document.getElementById('trend-date').value;
+  const sim = simulateDayDispatch(getSelectedDayLoad());
+  let csv = 'Jam,Load_MW,PV_Used_MW,PV_Curtail_MW,BESS_MW,PLTD_MW,BESS_SoC_Pct\n';
+  for (let h=0; h<24; h++) {
+    csv += `${String(h).padStart(2,'0')}:00,${sim.load[h]},${sim.pv[h]},${sim.curt[h]},${sim.bess[h]},${sim.pltd[h]},${sim.socArr[h]}\n`;
+  }
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `Laporan-SCADA-Tual-${dateStr}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  logAudit('EXPORT', 'TKK_HISTORIAN_CSV', `Export laporan harian ${dateStr} ke CSV.`);
+  renderDiag();
+}
+
+function ackAlarm(id) { const a=alarms.find(x=>x.id===id); if(a){ a.ack=true; logAudit('ACK', a.tag, 'Alarm di-ACK operator'); } renderAlarms(); renderDiag(); }
+function ackAllAlarms() { alarms.forEach(a=>a.ack=true); logAudit('ACK_ALL', 'TKK_ALARM_SYS', 'Semua alarm di-ACK'); renderAlarms(); renderDiag(); }
+function previewBessSp(v) { document.getElementById('bess-sp-val').textContent = (parseFloat(v)>=0?'+':'') + parseFloat(v).toFixed(2) + ' MW'; }
+function changeBessMode() { const m=document.getElementById('bess-mode').value; document.getElementById('ems-mode-badge').textContent = m + ' MODE'; logAudit('MODE', 'TKK_BES_EMS_MODE', `Mode BESS diubah ke ${m}`); }
+
+function applyPvCurtail() {
+  const pct = parseInt(document.getElementById('pv-curt-slider').value, 10);
+  const invId = document.getElementById('pv-inv-sel').value;
+  openModal(`Konfirmasi Curtailment INV0${invId}`, `Batasi daya aktif TKK_PVS_INV0${invId} ke ${pct}% dari daya tersedia?`, () => {
+    const prev = state.pvMW + state.curtMW;
+    state.pvMW = +(prev * (pct / 100)).toFixed(2);
+    state.curtMW = +Math.max(0, prev - state.pvMW).toFixed(2);
+    addAlarm('INFO', `TKK_PVS_INV0${invId}_PLIM_AO`, `Limit daya aktif INV0${invId} diset ke ${pct}%.`);
+    logAudit('CONTROL', `TKK_PVS_INV0${invId}_PLIM_AO`, `Set curtailment INV0${invId} = ${pct}%`);
+    renderAll();
+  });
+}
+
+function updateRole() {
+  const role = document.getElementById('rbac-role').value;
+  const ro = role === 'viewer';
+  ['btn-apply-bess','bess-mode','btn-pv-curt','btn-ack-all','btn-comm-fault'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = ro;
+  });
+  logAudit('RBAC', 'TKK_HMI_SESSION', `Role aktif diubah ke ${role.toUpperCase()}`);
+  renderAll();
+}
+
+function askUnitToggle(uid) {
+  const u = units.find(x=>x.id===uid);
+  openModal(`Konfirmasi ${u.on?'STOP':'START'} Unit ${u.name}`, `Kirim perintah DO ke PLC ${u.name} (${u.cluster}, DMN ${u.dmn} kW)?`, () => {
+    u.on = !u.on; u.p = u.on ? Math.round(u.dmn*0.78) : 0;
+    addAlarm('INFO', `TKK_${u.id}_CMD_DO`, `Operator mengeksekusi ${u.on?'START':'STOP'} unit ${u.name}.`);
+    logAudit('CONTROL', `TKK_${u.id}_CMD_DO`, `${u.on?'START':'STOP'} unit ${u.name}`);
+    renderAll();
+  });
+}
+
+function askLbsToggle(fid) {
+  const f = feeders.find(x=>x.id===fid);
+  openModal(`Konfirmasi ${f.closed?'BUKA':'TUTUP'} LBS ${f.name}`, `Kirim perintah IEC 60870-5-104 ke LBS 20 kV ${f.name}?`, () => {
+    f.closed = !f.closed;
+    addAlarm(f.closed?'INFO':'WARN', `TKK_FDR_${f.id}_CMD_DO`, `LBS 20 kV ${f.name} -> ${f.closed?'CLOSED':'OPEN'}.`);
+    logAudit('CONTROL', `TKK_FDR_${f.id}_CMD_DO`, `LBS ${f.name} -> ${f.closed?'CLOSED':'OPEN'}`);
+    renderAll();
+  });
+}
+
+function confirmBessDispatch() {
+  const v = parseFloat(document.getElementById('bess-slider').value);
+  openModal('Konfirmasi Setpoint BESS PCS01', `Kirim setpoint daya ${v>=0?'+':''}${v.toFixed(2)} MW ke PCS BESS?`, () => {
+    state.bessMW = v;
+    addAlarm('INFO', 'TKK_BES_PCS01_PSET_AO', `Setpoint BESS diubah ke ${v.toFixed(2)} MW.`);
+    logAudit('DISPATCH', 'TKK_BES_PCS01_PSET_AO', `Setpoint BESS = ${v.toFixed(2)} MW`);
+    renderAll();
+  });
+}
+
+function openModal(title, desc, fn) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent = desc;
+  pendingAction = fn;
+  document.getElementById('confirm-modal').style.display = 'flex';
+}
+function closeModal() { document.getElementById('confirm-modal').style.display = 'none'; pendingAction = null; }
+function executePendingAction() { if(pendingAction) pendingAction(); closeModal(); }
+
+let trendTf = 'day';
+let lastPlotData = null;
+
+function setTimeframe(tf) {
+  trendTf = tf;
+  ['day','month','year','life'].forEach(k => {
+    const b = document.getElementById('tf-'+k);
+    if (b) b.className = (k===tf) ? 'btn-primary' : '';
+  });
+  drawChart();
+}
+
+function shiftDate(delta) {
+  const inp = document.getElementById('trend-date');
+  const d = new Date(inp.value || '2019-06-15');
+  if (trendTf === 'day') d.setDate(d.getDate() + delta);
+  else if (trendTf === 'month') d.setMonth(d.getMonth() + delta);
+  else d.setFullYear(d.getFullYear() + delta);
+  inp.value = d.toISOString().slice(0,10);
+  applyHourDispatch(state.simHour);
+  renderAll();
+}
+
+function getTrendSeries() {
+  const cfg = curCfg();
+  const wxMult = state.scenario==='cerah'?1.0 : state.scenario==='berawan'?0.6 : 0.25;
+  const pvMonthFactor = cfg.pvMWp === 6 ? (8280 / 12) : (6130 / 12); // MWh/bulan sesuai NASA POWER & Table XI
+
+  if (trendTf === 'day') {
+    const labels = hourlyPVBase.map((_,i) => String(i).padStart(2,'0')+':00');
+    const sim = simulateDayDispatch(getSelectedDayLoad());
+    return { labels, load:sim.load, pv:sim.pv, curt:sim.curt, bess:sim.bess, pltd:sim.pltd, unit:'MW', isBar:false };
+  } else if (trendTf === 'month') {
+    const labels = Array.from({length:30}, (_,i)=> String(i+1).padStart(2,'0')+'/06');
+    const load = labels.map((_,i)=> +(realJune2019KW.reduce((s,row)=>s+row[i],0)/1000).toFixed(1));
+    const dayScale = cfg.pvMWp === 6 ? 25.2 : 16.8;
+    const pv = labels.map((_,i)=> +(dayScale * wxMult * (0.85 + (i%4)*0.08)).toFixed(1));
+    const curt = pv.map(p => +(p * (cfg.pvMWp===6 ? 0.084 : 0)).toFixed(1));
+    const pltd = load.map((l,i)=> +(l - pv[i]).toFixed(1));
+    return { labels, load, pv, curt, bess:labels.map(()=>0), pltd, unit:'MWh', isBar:true };
+  } else if (trendTf === 'year') {
+    const labels = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const load = labels.map((_,i)=> +(4633 + Math.cos(i*0.5)*180).toFixed(0)); // ~55.6 GWh/thn
+    const pv = labels.map((_,i)=> +(pvMonthFactor * wxMult * (0.9 + (i%3)*0.06)).toFixed(0));
+    const curt = pv.map(p => +(p * (cfg.pvMWp===6 ? 0.084 : 0)).toFixed(0));
+    const pltd = load.map((l,i)=> +(l - pv[i]).toFixed(0));
+    return { labels, load, pv, curt, bess:labels.map(()=>0), pltd, unit:'MWh', isBar:true };
+  } else {
+    const labels = ['2019','2020','2021','2022','2023','2024','2025','2026'];
+    const load = [55.6, 58.2, 61.1, 63.8, 65.2, 66.8, 68.1, 69.5];
+    const pv = labels.map(()=> +(cfg.annualPvGWh * wxMult).toFixed(2));
+    const curt = pv.map(p => +(p * (cfg.pvMWp===6 ? 0.084 : 0)).toFixed(2));
+    const pltd = load.map((l,i)=> +(l - pv[i]).toFixed(2));
+    return { labels, load, pv, curt, bess:labels.map(()=>0), pltd, unit:'GWh', isBar:true };
+  }
+}
+
+function drawChart() {
+  const c = document.getElementById('trendChart');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+
+  const d = getTrendSeries();
+  lastPlotData = d;
+
+  // Update summary progress bars (progresif sampai simHour pada mode Day)
+  const limitIdx = d.isBar ? d.load.length - 1 : state.simHour;
+  const sumPv = d.pv.slice(0, limitIdx + 1).reduce((a,b)=>a+b,0);
+  const sumCurt = d.curt.slice(0, limitIdx + 1).reduce((a,b)=>a+b,0);
+  const sumTotPvAvail = sumPv + sumCurt;
+  const pvUsedPct = sumTotPvAvail > 0 ? (sumPv / sumTotPvAvail) * 100 : 100;
+  const pvCurtPct = 100 - pvUsedPct;
+  const sumLoad = d.load.slice(0, limitIdx + 1).reduce((a,b)=>a+b,0);
+  const sumPltd = d.pltd.slice(0, limitIdx + 1).reduce((a,b)=>a+b,0);
+  const pvBessSupplied = Math.max(0, sumLoad - sumPltd);
+  const pvShare = sumLoad > 0 ? Math.min(100, (pvBessSupplied/sumLoad)*100) : 0;
+  const pltdShare = 100 - pvShare;
+  const uEnergy = trendTf==='day' ? 'MWh' : d.unit;
+  document.getElementById('et-pv-tot').textContent = sumTotPvAvail.toFixed(2).replace('.',',') + ' ' + uEnergy;
+  document.getElementById('et-pv-used').textContent = sumPv.toFixed(2).replace('.',',') + ' ' + uEnergy;
+  document.getElementById('et-pv-curt').textContent = sumCurt.toFixed(2).replace('.',',') + ' ' + uEnergy;
+  document.getElementById('et-pv-pct1').textContent = pvUsedPct.toFixed(1).replace('.',',') + '%';
+  document.getElementById('et-pv-pct2').textContent = pvCurtPct.toFixed(1).replace('.',',') + '%';
+  document.getElementById('et-pv-bar').style.width = pvUsedPct + '%';
+  document.getElementById('et-load-tot').textContent = sumLoad.toFixed(2).replace('.',',') + ' ' + uEnergy;
+  document.getElementById('et-ld-pv').textContent = pvBessSupplied.toFixed(2).replace('.',',') + ' ' + uEnergy;
+  document.getElementById('et-ld-pltd').textContent = sumPltd.toFixed(2).replace('.',',') + ' ' + uEnergy;
+  document.getElementById('et-ld-pct1').textContent = pvShare.toFixed(1).replace('.',',') + '%';
+  document.getElementById('et-ld-pct2').textContent = pltdShare.toFixed(1).replace('.',',') + '%';
+  document.getElementById('et-ld-bar1').style.width = pvShare + '%';
+  document.getElementById('et-ld-bar2').style.width = pltdShare + '%';
+
+  const padL = 44, padR = 14, padT = 14, padB = 26;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+
+  if (!d.isBar) {
+    // Zero-centered bidirectional chart (-4 MW to +9 MW, atau adaptif jika ada anomali 13.45 MW)
+    const maxObserved = Math.max(9, ...d.load.slice(0, state.simHour + 1));
+    const yMin = -4, yMax = maxObserved > 9 ? 14 : 9;
+    const yOf = val => padT + ((yMax - val) / (yMax - yMin)) * plotH;
+    const zeroY = yOf(0);
+
+    ctx.font = '10px Segoe UI, sans-serif';
+    ctx.textAlign = 'right';
+    const ticks = yMax > 9 ? [-3, 0, 4, 8, 12] : [-3, 0, 3, 6, 9];
+    ticks.forEach(val => {
+      const y = yOf(val);
+      ctx.strokeStyle = val === 0 ? '#475569' : '#222934';
+      ctx.lineWidth = val === 0 ? 1.4 : 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillStyle = '#8b98a8';
+      ctx.fillText(val + ' MW', padL - 6, y + 3);
+    });
+
+    // X-axis time labels (00:00 .. 23:00)
+    ctx.textAlign = 'center';
+    d.labels.forEach((lbl, i) => {
+      const x = padL + (i / (d.labels.length - 1)) * plotW;
+      if (i % 3 === 0 || i === d.labels.length - 1) {
+        ctx.fillStyle = '#8b98a8';
+        ctx.fillText(lbl, x, H - 7);
+      }
+    });
+
+    // Moving hour cursor
+    const endH = state.simHour;
+    const cx = padL + (endH / 23) * plotW;
+    ctx.strokeStyle = 'rgba(56,189,248,0.45)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, H - padB); ctx.stroke();
+
+    function drawAreaLine(arr, stroke, fillTop, fillBot) {
+      const grad = ctx.createLinearGradient(0, padT, 0, H - padB);
+      grad.addColorStop(0, fillTop); grad.addColorStop(1, fillBot);
+      ctx.beginPath();
+      for (let i = 0; i <= endH; i++) {
+        const x = padL + (i / 23) * plotW;
+        const y = yOf(arr[i]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.lineTo(cx, zeroY);
+      ctx.lineTo(padL, zeroY);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.strokeStyle = stroke; ctx.lineWidth = 2.2; ctx.beginPath();
+      for (let i = 0; i <= endH; i++) {
+        const x = padL + (i / 23) * plotW;
+        const y = yOf(arr[i]);
+        i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Leading live dot
+      ctx.fillStyle = stroke;
+      ctx.beginPath(); ctx.arc(cx, yOf(arr[endH]), 3.5, 0, Math.PI*2); ctx.fill();
+    }
+
+    drawAreaLine(d.bess, '#38bdf8', 'rgba(56,189,248,0.22)', 'rgba(56,189,248,0.22)');
+    drawAreaLine(d.pv, '#2ea043', 'rgba(46,160,67,0.28)', 'rgba(46,160,67,0.02)');
+    drawAreaLine(d.load, '#f59e0b', 'rgba(245,158,11,0.12)', 'rgba(245,158,11,0.0)');
+
+    // PLTD dashed line (progresif sampai endH)
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]); ctx.beginPath();
+    for (let i = 0; i <= endH; i++) {
+      const x = padL + (i / 23) * plotW;
+      const y = yOf(d.pltd[i]);
+      i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  } else {
+    // Bar chart for Month / Year / Lifetime
+    const maxVal = Math.max(...d.load) * 1.15;
+    ctx.font = '10px Segoe UI, sans-serif';
+    for (let s = 0; s <= 4; s++) {
+      const val = (maxVal / 4) * s;
+      const y = padT + plotH - (s / 4) * plotH;
+      ctx.strokeStyle = '#222934'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.fillStyle = '#8b98a8'; ctx.textAlign = 'right';
+      ctx.fillText(val.toFixed(0), padL - 6, y + 3);
+    }
+    const bw = Math.max(6, (plotW / d.labels.length) * 0.62);
+    d.labels.forEach((lbl, i) => {
+      const x = padL + (i + 0.5) * (plotW / d.labels.length) - bw / 2;
+      const hPltd = (d.pltd[i] / maxVal) * plotH;
+      const hPv = (d.pv[i] / maxVal) * plotH;
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(x, padT + plotH - hPltd, bw, hPltd);
+      ctx.fillStyle = '#2ea043';
+      ctx.fillRect(x, padT + plotH - hPltd - hPv, bw, hPv);
+      if (d.labels.length <= 12 || i % 3 === 0) {
+        ctx.fillStyle = '#8b98a8'; ctx.textAlign = 'center';
+        ctx.fillText(lbl, x + bw/2, H - 7);
+      }
+    });
+  }
+}
+
+// Hover tooltip on Energy Trend
+document.getElementById('trendChart').addEventListener('mousemove', function(e) {
+  if (!lastPlotData) return;
+  const rect = this.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (this.width / rect.width);
+  const padL = 44, padR = 14, plotW = this.width - padL - padR;
+  const idx = Math.max(0, Math.min(lastPlotData.labels.length - 1, Math.round(((mx - padL) / plotW) * (lastPlotData.labels.length - 1))));
+  const tip = document.getElementById('trend-tooltip');
+  const d = lastPlotData;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(rect.width - 170, Math.max(10, e.clientX - rect.left + 12)) + 'px';
+  tip.style.top = '12px';
+  const dateStr = document.getElementById('trend-date').value;
+  tip.innerHTML = `<strong>${trendTf==='day'?dateStr+' ':''}${d.labels[idx]}</strong><br>
+    Load: <span style="color:#f59e0b">${d.load[idx]} ${d.unit}</span><br>
+    PV: <span style="color:#2ea043">${d.pv[idx]} ${d.unit}</span><br>
+    PLTD: <span style="color:#dce3ec">${d.pltd[idx]} ${d.unit}</span>` +
+    (!d.isBar ? `<br>BESS: <span style="color:#38bdf8">${d.bess[idx]>=0?'+':''}${d.bess[idx]} MW</span>` : '');
+});
+document.getElementById('trendChart').addEventListener('mouseleave', () => {
+  document.getElementById('trend-tooltip').style.display = 'none';
+});
+
+setScenario('cerah');
+</script>
+</body>
+</html>
