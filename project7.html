@@ -1,1 +1,173 @@
+<!DOCTYPE HTML>
+<html>
 
+<head>
+    <title>Tikhala Portfolio</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+</head>
+
+<body class="is-preload">
+
+    <!-- Header -->
+    <header id="header">
+        <div class="inner">
+            <a href="#" class="image avatar"><img src="images\Tikhala.jpg" alt="Display Profile Picture" /></a>
+            <h2><strong>Tikhala Isaac Katemecha</strong> </h2><br>
+            <h1>Data Analyst, Electronics and Computer Engineer</h1>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <div id="main">
+
+        <!-- One -->
+        <section id="one">
+            <header class="major">
+                <h2>Proof of Green: Automated dMRV & Weather-Driven PV Digital Twin</h2>
+            </header>
+            <p>Can we objectively verify clean power generation and tokenize carbon offsets without expensive physical metering overhead? This project explores that question by simulating PT PLN Nusantara Power’s 192 MWp Cirata Floating Solar Plant from its November 2023 inception through September 2026 using satellite reanalysis data and automated blockchain settlement.</p>
+            <p><a href="#" target="_blank" rel="noopener noreferrer" class="button">Explore the Interactive Streamlit App</a></p>
+
+            <img src="project7images/CirataThumbnails-02.png"
+                class="img-fluid ${3|rounded-top,rounded-right,rounded-bottom,rounded-left,rounded-circle,|}"
+                width="100%" alt="Cirata Floating Solar Plant Thumbnail">
+
+            <h3>Project Goals</h3>
+            <ol>
+                <li>Develop an automated, low-cost Digital Monitoring, Reporting, and Verification (dMRV) pipeline for utility-scale and distributed solar assets.</li>
+                <li>Build a physics-informed, weather-driven Photovoltaic (PV) Digital Twin capable of simulating hourly power output without live SCADA telemetry.</li>
+                <li>Cross-validate simulated energy yields against independent satellite datasets to detect anomalies and establish a high-confidence "Verified Energy" baseline.</li>
+                <li>Quantify avoided greenhouse gas emissions using regional grid emission factors.</li>
+                <li>Automate the issuance of on-chain Renewable Energy Certificates (RECs) / carbon offset NFTs on the Polygon blockchain to lower financing barriers for Global South microgrids.</li>
+            </ol>
+
+            <strong>Data Acquisition & Preprocessing</strong>
+            <ul>
+                <li><strong>Multi-Source API Ingestion:</strong> Automated daily retrieval of hourly Global Horizontal Irradiance (GHI), direct/diffuse radiation, and ambient temperature from the Open-Meteo Historical Weather API (ERA5 reanalysis).</li>
+                <li><strong>Independent Ground-Truthing:</strong> Pulled parallel irradiance and meteorological datasets from the NASA POWER API to serve as an independent verification benchmark.</li>
+                <li><strong>Temporal Alignment & Cleaning:</strong> Standardized timestamps across time zones (WIB / UTC+7) from plant inception (November 9, 2023) to September 1, 2026, handling API latency lags and flagging days with divergent sensor/satellite readings.</li>
+                <li><strong>Parameterization:</strong> Configured fixed plant specifications—including DC capacity (192 MWp), inverter efficiency, temperature coefficients, and floating PV cooling factors—based on publicly documented Cirata plant engineering parameters.</li>
+            </ul>
+
+            <strong>Project Walkthrough & Key Results</strong>
+            <p>Traditional Monitoring, Reporting, and Verification (MRV) relies on manual audits and costly SCADA/smart-meter integrations that often erode the financial viability of small-to-medium renewable projects in developing markets. To solve this, I engineered an end-to-end automated verification pipeline tested against Indonesia's flagship 192 MWp Cirata Floating Solar Plant.</p>
+            <p>By feeding hourly Open-Meteo ERA5 weather variables into a thermodynamic PV performance model, the Digital Twin estimates hourly energy yield. To prevent single-source bias or data tampering, every daily generation profile is scored against NASA POWER satellite estimates. Days falling within acceptable variance thresholds pass verification, while anomalies are flagged for review. Verified MWh totals are then converted into avoided emissions using Indonesia's national grid emission factor (0.793 kg CO₂/kWh) and queued for automated smart-contract minting on the Polygon Amoy testnet.</p>
+
+            <strong>Cumulative Performance Metrics (Nov 9, 2023 – Sept 1, 2026)</strong>
+            <ul>
+                <li><strong>Digital Twin Simulated Generation:</strong> 817,489,085 kWh (~817.5 GWh)</li>
+                <li><strong>NASA POWER Expected Generation:</strong> 748,569,057 kWh (~748.6 GWh)</li>
+                <li><strong>High-Confidence Verified Energy:</strong> 720,762 MWh (~720.8 GWh)</li>
+                <li><strong>Estimated CO₂ Offset:</strong> 571,565 tonnes of CO₂e</li>
+                <li><strong>Tokenization Logic:</strong> Configured for quarterly historical batch minting and dynamic forward minting at 1 NFT per 50,000 MWh (50 GWh) (representing ~10–11 utility-scale certificates, tunable down to kWh increments for rural microgrids).</li>
+            </ul>
+
+            <img src="project7images/Cirataproject7.png"
+                class="img-fluid ${3|rounded-top,rounded-right,rounded-bottom,rounded-left,rounded-circle,|}"
+                width="90%" alt="Cirata Project Architecture and Results">
+
+            <strong>Architecture & Pipeline Workflow</strong>
+            <ul>
+                <li><strong>Stage 1 — Weather-to-PV Digital Twin:</strong> Ingests hourly ERA5 irradiance and ambient temperature, applying cell temperature derating and system loss factors to compute simulated hourly AC output.</li>
+                <li><strong>Stage 2 — Independent Cross-Validation:</strong> Compares daily twin output against NASA POWER irradiance models to calculate validation scores, filter outliers, and isolate verified energy blocks.</li>
+                <li><strong>Stage 3 — Carbon Accounting & Interval Minting:</strong> Converts verified MWh into metric tons of avoided CO₂ and triggers Web3 transactions to mint verifiable energy certificates on Polygon.</li>
+            </ul>
+
+            <strong>Technical Implementation & Results</strong>
+            <p>The pipeline was built entirely in Python, leveraging pandas and numpy for vectorized time-series modeling and cross-dataset variance scoring, requests for automated REST API ingestion, and Streamlit for real-time executive visualization. On the settlement layer, Web3.py interfaces with Solidity smart contracts deployed on the Polygon Amoy testnet.</p>
+            <p>Testing the pipeline across nearly three years of multi-seasonal tropical weather data demonstrated strong alignment between ERA5-driven modeling and NASA POWER benchmarks, capturing seasonal monsoon irradiance dips and peak dry-season generation cycles. Building the Web3 bridge also surfaced real-world distributed systems challenges—specifically managing testnet RPC latency and gas estimation errors during automated batch execution—providing hands-on experience in fault-tolerant pipeline engineering.</p>
+
+            <strong>Skills Demonstrated</strong>
+            <p>This project demonstrates end-to-end capabilities across Energy Data Analytics, Power Systems Modeling, and Sustainability Tech:</p>
+            <ul>
+                <li><strong>Energy & PV Modeling:</strong> Translating meteorological reanalysis data (GHI, ambient temperature) into electrical power output using physical PV system parameters and loss modeling.</li>
+                <li><strong>Data Engineering & Validation:</strong> Building automated ETL pipelines from multiple external APIs (Open-Meteo, NASA POWER), performing cross-source anomaly detection, and managing time-series data integrity.</li>
+                <li><strong>Carbon Accounting & ESG Metrics:</strong> Applying regional grid emission factors to quantify verifiable environmental impact for green finance reporting.</li>
+                <li><strong>Full-Stack Analytics & Web3 Integration:</strong> Deploying interactive operational dashboards in Streamlit and connecting Python data pipelines to EVM-compatible blockchain networks (Polygon).</li>
+            </ul>
+
+            <strong>Future Improvements</strong>
+            <ul>
+                <li>Live SCADA / Inverter Telemetry Integration: Connect real-time Modbus/MQTT smart meter feeds to transition from a weather-driven twin to a true hybrid digital twin that detects physical panel degradation and soiling.</li>
+                <li>Automated Gas & Nonce Management: Implement robust transaction queuing and dynamic gas-fee estimation on Polygon to eliminate testnet execution drops.</li>
+                <li>Machine Learning Bias Correction: Train a gradient-boosted regressor (XGBoost/LightGBM) on historical plant telemetry to dynamically calibrate satellite-to-ground irradiance bias.</li>
+                <li>Sub-Hourly Microgrid Scaling: Adapt the minting threshold from 50 GWh down to 100 kWh increments to support decentralized community solar mini-grids across Southeast Asia and Sub-Saharan Africa.</li>
+            </ul>
+
+            <ul class="actions">
+                <li><a href="index.html" class="button">Back to Projects</a></li>
+            </ul>
+            <hr>
+            <h2>Let's Connect!</h2>
+            <p>Thank you for checking out my portfolio! I hope you enjoyed exploring my projects. You can also explore more of my data visualizations on Tableau Public. Feel free to view some of my brand identity development projects on Behance. <br><br><strong>Tikhala :-)</strong> </p>
+            <ul class="actions">
+                <li><a href="https://github.com/tikhala" class="button">My Github</a></li>
+                <li><a href="https://public.tableau.com/app/profile/tikhalakatemecha" class="button">My Tableau Public</a></li>
+                <li><a href="https://www.behance.net/tikhala" class="button">My Behance</a></li>
+                <li><a href="https://www.linkedin.com/in/tikhalakatemecha" class="button">My LinkedIn</a></li>
+            </ul>
+        </section>
+
+        <!-- Three -->
+        <section id="three">
+            <div class="row">
+                <div class="col-8 col-12-small">
+                    <form method="post" action="mailto:tikhalakatemecha@gmail.com" enctype="multipart/form-data">
+                        <div class="row gtr-uniform gtr-50">
+                            <div class="col-6 col-12-xsmall"><input type="text" name="name" id="name" placeholder="Name" /></div>
+                            <div class="col-6 col-12-xsmall"><input type="email" name="email" id="email" placeholder="Email" /></div>
+                            <div class="col-12"><textarea name="message" id="message" placeholder="Type Your Message Here" rows="4"></textarea></div>
+                        </div>
+                        <ul class="actions">
+                            <li><input type="submit" value="Send Message" /></li>
+                        </ul>
+                    </form>
+                </div>
+                <div class="col-4 col-12-small">
+                    <ul class="labeled-icons">
+                        <li>
+                            <h3 class="icon solid fa-home"><span class="label">Address</span></h3>
+                            Lilongwe, Malawi.
+                        </li>
+                        <li>
+                            <h3 class="icon solid fa-mobile-alt"><span class="label">Phone</span></h3>
+                            +265(0) 996-127-620
+                        </li>
+                        <li>
+                            <h3 class="icon solid fa-envelope"><span class="label">Email</span></h3>
+                            <a href="mailto:tikhalakatemecha@gmail.com">tikhalakatemecha@gmail.com</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer id="footer">
+            <div class="inner">
+                <ul class="icons">
+                    <li><a href="https://github.com/tikhala" class="icon brands fa-github"><span class="label">Github</span></a></li>
+                    <li><a href="https://www.linkedin.com/in/tikhalakatemecha" class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
+                    <li><a href="https://www.behance.net/tikhala" class="icon brands fa-behance"><span class="label">Behance</span></a></li>
+                    <li><a href="mailto:tikhalakatemecha@gmail.com" class="icon solid fa-envelope"><span class="label">Email</span></a></li>
+                </ul>
+                <ul class="copyright">
+                    <li>© Tikhala 2024</li>
+                </ul>
+            </div>
+        </footer>
+
+        <!-- Scripts -->
+        <script src="assets/js/jquery.min.js"></script>
+        <script src="assets/js/jquery.poptrox.min.js"></script>
+        <script src="assets/js/browser.min.js"></script>
+        <script src="assets/js/breakpoints.min.js"></script>
+        <script src="assets/js/util.js"></script>
+        <script src="assets/js/main.js"></script>
+
+    </div>
+</body>
+
+</html>
