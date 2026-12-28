@@ -1,210 +1,48 @@
-<!DOCTYPE HTML>
-<!--
-	Strata by HTML5 UP
-	html5up.net | @ajlkn
-	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
--->
-<html>
-	<head>
-		<title>Tikhala Portfolio</title>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-		<link rel="stylesheet" href="assets/css/main.css" />
-	</head>
-	<body class="is-preload">
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tikhala Katemecha · Energy data analyst</title>
+  <meta name="description" content="Electrical engineer and energy data analyst. I turn grid, solar and meter data into decisions people can act on.">
+  <meta property="og:title" content="Tikhala Katemecha · Energy data analyst">
+  <meta property="og:description" content="Electrical engineer and energy data analyst. I turn grid, solar and meter data into decisions people can act on.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+</head>
+<body class="landing">
+<div class="veil" aria-hidden="true"><div class="bar"></div></div>
 
-		<!-- Header -->
-			<header id="header">
-				<div class="inner">
-					<a href="#" class="image avatar"><img src="images\Tikhala.jpg" alt="Display Profile Picture" /></a>
-					<h2><strong>Tikhala Isaac Katemecha</strong> </h2><br><h1>Data Analyst, Electronics and Computer Engineer</h1>
-				</div>
-			</header>
+<main class="poster">
+  <div class="band" aria-hidden="true"><svg class="waves" data-mode="phase" data-lines="3" data-opacity="0.5" data-amp="0.14"></svg></div>
+  <div class="photo"><picture>
+    <source type="image/webp" srcset="images/photo-home-800.webp 800w, images/photo-home-1400.webp 1400w" sizes="(max-width: 600px) 100vw, 600px">
+    <img src="images/photo-home-1400.jpg" width="1400" height="2100" alt="Tikhala looking up thoughtfully, hand on his chin, in black and white" fetchpriority="high">
+  </picture></div>
+  <h1 class="greet">
+    <span class="l1">Hello!</span>
+    <span class="l2">I am</span>
+    <a class="brand l3" href="index.html">Tikhala</a>
+  </h1>
+  <nav class="pnav" aria-label="Main">
+    <ul class="sqmenu">
+      <li><a href="about.html">About</a></li>
+      <li class="has-sub"><a href="energy.html" aria-haspopup="true">Projects</a>
+        <ul class="sub">
+          <li><a href="energy.html">Energy work</a></li>
+          <li><a href="more.html">More work</a></li>
+        </ul>
+      </li>
+      <li><a href="about.html#connect">Get in touch</a></li>
+    </ul>
+  </nav>
+  <p class="intro">Electrical engineer and energy data analyst. I turn messy grid, solar and meter data into decisions people can act on.</p>
+</main>
 
-		<!-- Main -->
-			<div id="main">
-
-				<!-- One -->
-					<section id="one">
-						<header class="major">
-							<h2>Hello, I am Tikhala</h2>
-						</header>
-						<p>I help solar sites and renewable microgrids uncover lost energy, size clean systems that pay back, and translate complex grid data into confident operational decisions. Currently pursuing an MSc in Electrical Engineering (Sustainable Energies) at Institut Teknologi Bandung, I combine a BSc in Electronics and Computer Engineering with a University of Cape Town certification in Integrated Data Energy Analytics. My technical work spans power systems modeling, PV digital twins, and machine learning—including building a 5-minute electricity demand forecasting pipeline for Delhi across nearly 400,000 observations using XGBoost. Beyond modeling, I am a passionate visual communicator who teaches data storytelling to engineers worldwide, alongside volunteering as a Tony Elumelu Foundation entrepreneurship mentor and graphic designer. I am currently open to graduate roles, internships, research collaborations, and freelance projects in energy analytics and sustainable power systems.</p>
-						<p><strong>Programming & Modeling: </strong>Python (Pandas, NumPy, XGBoost, Web3.py), SQL, DIgSILENT PowerFactory, HOMER Pro.<br>
-						<strong>Visualization & BI: </strong> PowerBI, Tableau, Excel Charts, Matplotlib, Adobe Illustrator.<br>
-						<strong>Core Competencies:</strong> PV Digital Twins, Load Forecasting, Microgrid Optimization, Data Storytelling.<br>
-						<strong>Soft Skills:</strong> Excellent in Communication, Presentation and Story Telling.</p>
-					</section>
-
-				<!-- Two -->
-					<section id="two">
-						<h2>My Projects</h2>
-						<div class="row">
-							<article class="col-6 col-12-xsmall work-item">
-								<a class="image fit thumb"><img src="images/thumbs/project7.png" alt="Project7 Thumbnail" /></a>
-								<h3>Proof of Green: Automated MRV & Weather-Driven PV Digital Twin</h3>
-								<p>Can we objectively verify clean power generation and tokenize carbon offsets without expensive physical metering overhead? 
-									This project explores that question by modeling Indonesia's 192 MWp Cirata Floating Solar 
-									Plant using satellite irradiance data, physics-based PV modeling, and automated Web3 smart contracts.
-								</p>
-								<br>
-								<p><strong>Tools:</strong>Python 3, Streamlit, Open-Meteo API, NASA POWER API, Pandas, NumPy, Polygon (Amoy Testnet), Web3.py</p>
-								<br>
-								<ul class="actions">
-									<li><a href="project7.html" class="button">View Full Project</a></li>
-								</ul>
-								
-								<hr>
-							</article>
-							<article class="col-6 col-12-xsmall work-item">
-								<a class="image fit thumb"><img src="images/thumbs/project6.png" alt="Project6 Thumbnail" /></a>
-								<h3>A Machine Learning Approach to Energy Forecasting, Electricity Demand: Delhi, India</h3>
-								<p>Can we accurately predict electricity demand 5 minutes ahead to help grid operators make better decisions? This project explores that question using a comprehensive dataset of Delhi's electricity consumption patterns from 2021 to 2024.
-								
-								</p>
-								<br>
-								<p><strong>Tools:</strong>Python 3: Pandas, Numpy, XGBoost, matplotlib, Jupyter</p>
-								<br>
-								<ul class="actions">
-									<li><a href="project6.html" class="button">View Full Project</a></li>
-								</ul>
-								
-								<hr>
-							</article>
-							<article class="col-6 col-12-xsmall work-item">
-								<a class="image fit thumb"><img src="images/thumbs/Project5.png" alt="Project5 Thumbnail" /></a>
-								<h3>Meatrol ME435 – Three Phase Energy log Analysis</h3>
-								<p>The Meatrol ME435 handheld three-phase power quality meter that uses external Rogowski coils and voltage-sensing clamps. Data Imported as a CSV file, from the meter's SD Card. This analysis and visualisation creating an energy data pipeline that can be used from time to time by stakeholders.
-
-								</p>
-								<br>
-								<p><strong>Tools:</strong> Excel; Power Query & Pivot</p>
-								<br>
-								<ul class="actions">
-									<li><a href="project5.html" class="button">View Full Project</a></li>
-								</ul>
-								
-								<hr>
-							</article>
-							<article class="col-6 col-12-xsmall work-item">
-								<a class="image fit thumb"><img src="images/thumbs/Project4.png" alt="Project4 Thumbnail" /></a>
-								<h3>British Airways Passanger Reviews Analysis</h3>
-								<p>An Interactive Tableau Dashboard exploring passenger reviews for British Airways, spanning March 2016 to December 2023. Provides insights into customer satisfaction, identify trends, to help the airline make decisions that enhance the airline experience and improves service provision.
-								</p>
-								<br>
-								<p><strong>Tools:</strong> Excel, Tableau Public</p>
-								<br>
-								<ul class="actions">
-									<li><a href="project4.html" class="button">View Full Project</a></li>
-								</ul><hr>
-							</article>
-							<article class="col-6 col-12-xsmall work-item">
-								<a class="image fit thumb"><img src="images/thumbs/project1.jpg" alt="Project1 Thumbnail" /></a>
-								<h3>Analysis of the top 10 Internet Companies of 2020</h3>
-								<p>My final project for the course "Data Visualization: Design Infographics in Adobe Illustrator" on Domestika.org. From the additional datasets given, picked "The 50 Most Profitable Internet Companies Ranked by Visitors " and sampled only the first 10, of the 50 companies to make the project less complex.</p>
-								<br>
-								<p><strong>Tools:</strong> Adobe Illustrator, Google Sheets</p>
-								<br>
-								<ul class="actions">
-									<li><a href="project1.html" class="button">View Full Project</a></li>
-								</ul>
-								
-								<hr>
-							</article>
-							<article class="col-6 col-12-xsmall work-item">
-								<a class="image fit thumb"><img src="images/thumbs/Project2.png" alt="Project2 Thumbnail" /></a>
-								<h3>H.R. Department Employee Distribution Report</h3>
-								<p>A Data-Driven Insights Dashboard to Facilitate Human Resource Department, in order to make decisions that will benefit an enterprise. This approach involves a thorough analysis of relevant personnel data. This data is displayed to help see trends, patterns, and areas that need work.</p>
-								<br>
-								<p><strong>Tools:</strong> MySQL, Power BI</p>
-								<br>
-								<ul class="actions">
-									<li><a href="project2.html" class="button">View Full Project</a></li>
-								</ul><hr>
-							</article>
-							<article class="col-6 col-12-xsmall work-item">
-								<a class="image fit thumb"><img src="images/thumbs/project3.png" alt="Project2 Thumbnail" /></a>
-								<h3>What App Should I Develop?</h3>
-								<p>An insight into what app to develop using app data from the apple store. In this case, the main stakeholder is an aspiring app developer who needs data driven insight to decide what app to develop. Data sourced from Kaggle.com</p>
-								<br>
-								<p><strong>Tools:</strong>SQL-Lite Online</p>
-								<br>
-								<ul class="actions">
-									<li><a href="project3.html" class="button">View Full Project</a></li>
-								</ul><hr>
-							</article>
-							
-						</div>
-						<h2>Let's Connect!</h2>
-						<p>Thank you for checking out my portfolio! I hope you enjoyed exploring my projects. You can also explore more of my data visualizations on Tableau Public. Feel free to view some of my brand identity development projects on Behance. <br><br><strong>Tikhala :-)</strong> </p>
-						<ul class="actions">
-							<li><a href="https://github.com/tikhala" class="button">My Github</a></li>
-							<li><a href="https://public.tableau.com/app/profile/tikhalakatemecha
-								" class="button">My Tableau Public</a></li>
-							<li><a href="https://www.behance.net/tikhala" class="button">My Behance</a></li>
-							<li><a href="www.linkedin.com/in/tikhalakatemecha" class="button">My LinkedIn</a></li>
-						
-						</ul>
-					
-					</section>
-
-				<!-- Three -->
-				<section id="three">
-					<div class="row">
-						<div class="col-8 col-12-small">
-							<form method="post" action="mailto:tikhalakatemecha@gmail.com" enctype="multipart/form-data">
-								<div class="row gtr-uniform gtr-50">
-									<div class="col-6 col-12-xsmall"><input type="text" name="name" id="name" placeholder="Name" /></div>
-									<div class="col-6 col-12-xsmall"><input type="email" name="email" id="email" placeholder="Email" /></div>
-									<div class="col-12"><textarea name="message" id="message" placeholder="Type Your Message Here" rows="4"></textarea></div>
-								</div> <br>
-							<ul class="actions">
-								<li><input type="submit" value="Send Message" /></li>
-							</ul></form>
-						</div>
-						<div class="col-4 col-12-small">
-							<ul class="labeled-icons">
-								<li>
-									<h3 class="icon solid fa-home"><span class="label">Address</span></h3>
-									Lilongwe, Malawi.
-								</li>
-								<li>
-									<h3 class="icon solid fa-mobile-alt"><span class="label">Phone</span></h3>
-									+265(0) 996-127-620
-								</li>
-								<li>
-									<h3 class="icon solid fa-envelope"><span class="label">Email</span></h3>
-									<a href="#">tikhalakatemecha@gmail.com</a>
-								</li>
-							</ul>
-						</div>
-					</div>
-				</section>
-			</div>
-
-		<!-- Footer -->
-			<footer id="footer">
-				<div class="inner">
-					<ul class="icons">
-						
-						<li><a href="https://github.com/tikhala" class="icon brands fa-github"><span class="label">Github</span></a></li>
-						<li><a href="www.linkedin.com/in/tikhalakatemecha" class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
-						<li><a href="https://www.behance.net/tikhala" class="icon brands fa-behance"><span class="label"></span></a></li>
-						<li><a href="tikhalakatemecha@gmail.com" class="icon solid fa-envelope"><span class="label">Email</span></a></li>
-					</ul>
-					<ul class="copyright">
-						<li>&copy; Tikhala 2024</li>
-					</ul>
-				</div>
-			</footer>
-
-		<!-- Scripts -->
-			<script src="assets/js/jquery.min.js"></script>
-			<script src="assets/js/jquery.poptrox.min.js"></script>
-			<script src="assets/js/browser.min.js"></script>
-			<script src="assets/js/breakpoints.min.js"></script>
-			<script src="assets/js/util.js"></script>
-			<script src="assets/js/main.js"></script>
-
-	</body>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+</body>
 </html>
