@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HR employee report · Tikhala Katemecha</title>
+  <meta name="description" content="A MySQL and Power BI analysis of 22,000 employee records: gender, age, location, tenure and turnover.">
+  <meta property="og:title" content="HR employee report · Tikhala Katemecha">
+  <meta property="og:description" content="A MySQL and Power BI analysis of 22,000 employee records: gender, age, location, tenure and turnover.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/styles/github-dark.min.css">
+  <script>/* if a photo is missing, try the other usual names and formats */
+  window.TKimg=function(i){var a=(i.getAttribute('data-alts')||'').split(','),n=+(i.getAttribute('data-n')||0);if(n<a.length){i.setAttribute('data-n',n+1);i.src=a[n];}};</script>
+</head>
+<body class="">
+<div class="veil" aria-hidden="true"><svg class="waves" data-mode="mesh" data-lines="18" data-opacity="0.95" data-amp="0.16"></svg></div>
+<aside class="side">
+  <div class="side-head">
+    <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+    <span class="sub">Isaac Katemecha</span>
+  </div>
+  <div class="side-photo"><img class="" src="images/photo-side-1400.jpg" data-alts="images/photo-side.jpg,images/photo-side-1400.webp,images/photo-side-800.webp,images/photo-side.webp,images/photo-side.jpeg,images/photo-side.png,images/photo-side.JPG,images/photo-side.PNG,images/Photo-side.jpg" onerror="TKimg(this)" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high"></div>
+  <div class="side-foot">
+    <p class="tagline">Engineering the energy transition through data.</p>
+    <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html">Energy work</a><a href="more.html" aria-current="page">More work</a><a href="#connect">Get in touch</a></nav>
+
+  <a class="back" href="more.html">&larr; More work</a>
+  <article class="article prose">
+    <p class="eyebrow">More work &middot; Data science</p>
+    <h1 class="page-title">H.R. Department Employee Distribution Report</h1>
+
+    <p class="qbox">Who works where in the company, how long do people stay, and which departments lose people fastest?</p>
+    <p>A data-driven insights dashboard for a Human Resources department. It analyses personnel data to show trends, patterns and areas that need work.</p>
+    <ul class="toolbelt"><li>MySQL</li><li>MySQL Workbench</li><li>Power BI</li></ul>
+    <div class="facts">
+      <div><b>22,000</b><span>Employee records</span></div>
+      <div><b>2000 to 2020</b><span>Years covered</span></div>
+      <div><b>11</b><span>Questions answered in SQL</span></div>
+      <div><b>3</b><span>Power BI report pages</span></div>
+    </div>
+
+    <h2>Method</h2>
+    <p>I loaded the data into a MySQL database and worked in MySQL Workbench. Each question was answered with an SQL query, exported as a table and visualised in Microsoft Power BI.</p>
+    <details class="code"><summary>Show the data cleaning SQL</summary><pre><code class="language-sql">CREATE DATABASE projects;
+USE projects;
+
+-- preview the dataset
+SELECT * FROM hr;
+
+-- fix the employee ID column name and type after the import
+ALTER TABLE hr
+CHANGE COLUMN ï»¿id emp_id VARCHAR(20) NULL;
+
+DESCRIBE hr;
+SET sql_safe_updates = 0;
+
+-- convert birthdate from text to a date
+UPDATE hr
+SET birthdate = CASE
+    WHEN birthdate LIKE '%/%' THEN DATE_FORMAT(STR_TO_DATE(birthdate, '%m/%d/%Y'), '%Y-%m-%d')
+    WHEN birthdate LIKE '%-%' THEN DATE_FORMAT(STR_TO_DATE(birthdate, '%m-%d-%Y'), '%Y-%m-%d')
+    ELSE NULL
+END;
+ALTER TABLE hr MODIFY COLUMN birthdate DATE;
+
+-- convert hire_date the same way
+UPDATE hr
+SET hire_date = CASE
+    WHEN hire_date LIKE '%/%' THEN DATE_FORMAT(STR_TO_DATE(hire_date, '%m/%d/%Y'), '%Y-%m-%d')
+    WHEN hire_date LIKE '%-%' THEN DATE_FORMAT(STR_TO_DATE(hire_date, '%m-%d-%Y'), '%Y-%m-%d')
+    ELSE NULL
+END;
+ALTER TABLE hr MODIFY COLUMN hire_date DATE;
+
+-- termdate arrives as a UTC timestamp
+UPDATE hr
+SET termdate = DATE(STR_TO_DATE(termdate, '%Y-%m-%d %H:%i:%s UTC'))
+WHERE termdate IS NOT NULL AND termdate != '';
+
+-- empty termination dates become 0000-00-00, so date maths still works
+SET sql_mode = '';
+SET GLOBAL sql_mode = '';
+ALTER TABLE hr MODIFY COLUMN termdate DATE;
+
+-- add an age column
+ALTER TABLE hr ADD COLUMN age INT;
+UPDATE hr SET age = TIMESTAMPDIFF(YEAR, birthdate, CURDATE());
+
+SELECT MIN(age) AS youngest, MAX(age) AS oldest FROM hr;
+
+-- assume 18 is the minimum working age and drop records below it
+-- (967 of the 22,000+ rows)
+SELECT COUNT(*) FROM hr WHERE age &lt; 18;
+DELETE FROM hr WHERE age &lt; 18;</code></pre></details>
+
+    <h2>The questions</h2>
+    <ol>
+      <li>What is the gender breakdown of employees?</li>
+      <li>What is the race and ethnicity breakdown?</li>
+      <li>What is the age distribution?</li>
+      <li>How many employees work at headquarters versus remote locations?</li>
+      <li>What is the average tenure in years?</li>
+      <li>How does gender vary across departments and job titles?</li>
+      <li>What is the gender distribution of job titles?</li>
+      <li>Which department has the highest turnover rate?</li>
+      <li>How are employees distributed by city and state?</li>
+      <li>How has headcount changed over time, based on hire and termination dates?</li>
+      <li>What is the tenure distribution for each department?</li>
+    </ol>
+    <details class="code"><summary>Show the analysis SQL</summary><pre><code class="language-sql">-- 1. gender breakdown of current employees
+SELECT gender, COUNT(*) AS count
+FROM hr WHERE termdate = '0000-00-00'
+GROUP BY gender;
+
+-- 2. race and ethnicity breakdown
+SELECT race, COUNT(*) AS race_count
+FROM hr WHERE termdate = '0000-00-00'
+GROUP BY race ORDER BY race_count DESC;
+
+-- 3. age distribution
+SELECT CASE
+         WHEN age BETWEEN 18 AND 24 THEN '18-24'
+         WHEN age BETWEEN 25 AND 34 THEN '25-34'
+         WHEN age BETWEEN 35 AND 44 THEN '35-44'
+         WHEN age BETWEEN 45 AND 54 THEN '45-54'
+         WHEN age BETWEEN 55 AND 64 THEN '55-64'
+         ELSE '65+'
+       END AS age_bins, gender, COUNT(*) AS count
+FROM hr WHERE termdate = '0000-00-00'
+GROUP BY age_bins, gender ORDER BY age_bins, gender;
+
+-- 4. headquarters versus remote
+SELECT location, COUNT(*) AS count
+FROM hr WHERE termdate = '0000-00-00'
+GROUP BY location;
+
+-- 5. average tenure in years
+SELECT ROUND(AVG(DATEDIFF(termdate, hire_date)) / 365, 2) AS avg_tenure
+FROM hr WHERE termdate &lt;= CURDATE() AND termdate &lt;&gt; '0000-00-00';
+
+-- 6. gender across departments
+SELECT department, gender, COUNT(*) AS count
+FROM hr WHERE termdate = '0000-00-00'
+GROUP BY department, gender ORDER BY department;
+
+-- 7. gender across job titles
+SELECT jobtitle, gender, COUNT(*) AS count
+FROM hr WHERE termdate = '0000-00-00'
+GROUP BY jobtitle, gender ORDER BY jobtitle;
+
+-- 8. turnover rate by department
+SELECT department, total_count, terminated_count,
+       terminated_count / total_count AS termination_rate
+FROM (
+  SELECT department, COUNT(*) AS total_count,
+         SUM(CASE WHEN termdate &lt;&gt; '0000-00-00' AND termdate &lt;= CURDATE() THEN 1 ELSE 0 END) AS terminated_count
+  FROM hr GROUP BY department
+) AS t
+ORDER BY termination_rate DESC;
+
+-- 9. employees by state
+SELECT location_state, COUNT(*) AS count
+FROM hr WHERE termdate = '0000-00-00'
+GROUP BY location_state ORDER BY count DESC;
+
+-- 10. headcount change over time
+SELECT year, hires, terminations,
+       hires - terminations AS net_change,
+       ROUND((hires - terminations) / hires * 100, 2) AS net_change_percent
+FROM (
+  SELECT YEAR(hire_date) AS year, COUNT(*) AS hires,
+         SUM(CASE WHEN termdate &lt;&gt; '0000-00-00' AND termdate &lt;= CURDATE() THEN 1 ELSE 0 END) AS terminations
+  FROM hr GROUP BY YEAR(hire_date)
+) AS t
+ORDER BY year ASC;
+
+-- 11. average tenure by department
+SELECT department, ROUND(AVG(DATEDIFF(termdate, hire_date) / 365), 0) AS average_tenure
+FROM hr WHERE termdate &lt;= CURDATE() AND termdate &lt;&gt; '0000-00-00'
+GROUP BY department;</code></pre></details>
+
+    <h2>The report</h2>
+    <figure>
+      <img src="project2images/Project2.1.png" alt="Power BI report, page 1" loading="lazy">
+      <figcaption><strong>Page 1.</strong> Average tenure, the gender split, remote (25.03%) versus headquarters (74.97%) staff, the percentage change in headcount over time, a map of employees by location, and employees by race.</figcaption>
+    </figure>
+    <figure>
+      <img src="project2images/Project2.2.png" alt="Power BI report, page 2" loading="lazy">
+      <figcaption><strong>Page 2.</strong> How male, female and non-conforming employees are spread across departments, and the age distribution across the five age bins.</figcaption>
+    </figure>
+    <figure>
+      <img src="project2images/Project2.3.png" alt="Power BI report, page 3" loading="lazy">
+      <figcaption><strong>Page 3.</strong> Employee count by race, and termination rate by department.</figcaption>
+    </figure>
+
+    <h2>Findings</h2>
+    <ol>
+      <li>There are more male employees than female employees.</li>
+      <li>White employees are the largest group. Native Hawaiian and American Indian employees are the smallest.</li>
+      <li>The youngest employee is 20 and the oldest is 59.</li>
+      <li>The 25 to 34 age group is the largest, followed by 35 to 44. The 55 to 64 group is the smallest.</li>
+      <li>Most employees work at headquarters rather than remotely.</li>
+      <li>The average tenure is 7 years.</li>
+      <li>Gender is fairly balanced across departments, though every department has more men than women.</li>
+      <li>Marketing has the highest turnover, followed by Training. Research and Development, Support and Legal have the lowest.</li>
+      <li>Most employees are based in Ohio.</li>
+      <li>Net headcount has grown over the years.</li>
+      <li>Average tenure per department is about 8 years. Legal and Auditing are highest, and Services, Sales and Marketing are lowest.</li>
+    </ol>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>967 records were dropped on the assumption that the legal working age is 18. Some of them had negative ages, which points to errors in their dates.</li>
+      <li>1,599 termination dates were in the future and were left out. Only termination dates on or before the analysis date were used.</li>
+      <li>Some employees didn't state a gender, which may shift the true gender split.</li>
+    </ul>
+    <p><small>Credits: github.com/Irene-arch</small></p>
+    <div class="article-nav">
+      <a class="btn" href="more.html">&larr; Back to More work</a>
+      <a class="btn solid" href="project4.html">Next: British Airways reviews <span class="arr">&rarr;</span></a>
+    </div>
+  </article>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+  </div>
+
+<footer class="bigfoot light">
+  <svg class="waves" data-mode="mesh" data-lines="16" data-opacity="0.75" data-amp="0.12" aria-hidden="true"></svg>
+  <div class="wrap">
+    
+    <div class="name-row">
+      
+      <span class="atname" tabindex="0" aria-label="Tikhala. Hover the a between h and l, or focus here, to reveal LinkedIn, Behance and email">Tikh<span class="swap"><span class="ch">a</span><span class="at" aria-hidden="true">@</span></span>la
+        <span class="at-hint" aria-hidden="true">Hover the &ldquo;a&rdquo; between h and l. Trust me.</span>
+        <ul class="at-pop">
+          <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><b><i class="fa-brands fa-linkedin"></i>LinkedIn</b><span>in/tikhalakatemecha</span></a></li>
+          <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><b><i class="fa-brands fa-behance"></i>Behance</b><span>behance.net/tikhala</span></a></li>
+          <li><a href="mailto:tikhalakatemecha@gmail.com"><b><i class="fa-solid fa-envelope"></i>Email</b><span>tikhalakatemecha@gmail.com</span></a></li>
+        </ul></span>
+    </div>
+    <div class="foot-row">
+      <p>Designed and built by Tikhala<br>Powered by D3.js &middot; &copy; 2026</p>
+      <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.11.1/languages/sql.min.js"></script>
+<script>if(window.hljs)hljs.highlightAll();</script>
+</body>
+</html>

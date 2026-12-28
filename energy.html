@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Energy work · Tikhala Katemecha</title>
+  <meta name="description" content="Energy data projects: a PV digital twin with automated MRV, 5-minute demand forecasting for Delhi, and a three-phase meter data story.">
+  <meta property="og:title" content="Energy work · Tikhala Katemecha">
+  <meta property="og:description" content="Energy data projects: a PV digital twin with automated MRV, 5-minute demand forecasting for Delhi, and a three-phase meter data story.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <script>/* if a photo is missing, try the other usual names and formats */
+  window.TKimg=function(i){var a=(i.getAttribute('data-alts')||'').split(','),n=+(i.getAttribute('data-n')||0);if(n<a.length){i.setAttribute('data-n',n+1);i.src=a[n];}};</script>
+</head>
+<body class="">
+<div class="veil" aria-hidden="true"><svg class="waves" data-mode="mesh" data-lines="18" data-opacity="0.95" data-amp="0.16"></svg></div>
+<aside class="side">
+  <div class="side-head">
+    <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+    <span class="sub">Isaac Katemecha</span>
+  </div>
+  <div class="side-photo"><img class="" src="images/photo-side-1400.jpg" data-alts="images/photo-side.jpg,images/photo-side-1400.webp,images/photo-side-800.webp,images/photo-side.webp,images/photo-side.jpeg,images/photo-side.png,images/photo-side.JPG,images/photo-side.PNG,images/Photo-side.jpg" onerror="TKimg(this)" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high"></div>
+  <div class="side-foot">
+    <p class="tagline">Engineering the energy transition through data.</p>
+    <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html" aria-current="page">Energy work</a><a href="more.html">More work</a><a href="#connect">Get in touch</a></nav>
+
+  <p class="eyebrow" data-reveal>Projects</p>
+  <h1 class="page-title" data-reveal>Energy work</h1>
+  <p class="lead" data-reveal>Each project starts with a real question from the energy world and ends with an answer someone could act on. Pick one and dig in.</p>
+  
+  <div class="tools-viz" data-reveal>
+    <div class="viz-head">
+      <p class="status">Click a tool to filter the projects.</p>
+      <button class="clear" type="button">Show all</button>
+    </div>
+    <svg role="group" aria-label="Tools used across these projects. Each bar is a tool, its length the number of projects that use it."></svg>
+  </div>
+  <div class="cards">
+    <article class="card" data-tools="Python|Streamlit|Open-Meteo API|NASA POWER API|Pandas|NumPy|Polygon|Web3.py" data-group="" data-reveal>
+      <a class="thumb" href="project7.html" tabindex="-1" aria-hidden="true"><img src="images/thumbs/project7.png" alt="" loading="lazy"></a>
+      <h3><a href="project7.html">Proof of Green: Automated MRV and Weather-Driven PV Digital Twin</a></h3>
+      <dl>
+        <dt>The question</dt><dd>Can we objectively verify clean power generation and tokenize carbon offsets without expensive physical metering overhead?</dd>
+        <dt>What I did</dt><dd>Modeled Indonesia's 192 MWp Cirata Floating Solar Plant using satellite irradiance data (ERA5 and NASA POWER), physics-based PV modeling and automated Web3 smart contracts.</dd>
+        <dt>Tools</dt><dd class="tools"><span>Python</span><span>Streamlit</span><span>Open-Meteo API</span><span>NASA POWER API</span><span>Pandas</span><span>NumPy</span><span>Polygon</span><span>Web3.py</span></dd>
+      </dl>
+      <div class="actions"><a class="btn solid" href="project7.html">View full project <span class="arr">&rarr;</span></a><a class="btn" href="https://proof-of-green.streamlit.app/" target="_blank" rel="noopener">Live dashboard <span class="arr">&rarr;</span></a></div>
+    </article>
+    <article class="card" data-tools="Python|Pandas|NumPy|XGBoost|Matplotlib|Jupyter" data-group="" data-reveal>
+      <a class="thumb" href="project6.html" tabindex="-1" aria-hidden="true"><img src="images/thumbs/project6.png" alt="" loading="lazy"></a>
+      <h3><a href="project6.html">A Machine Learning Approach to Energy Forecasting: Electricity Demand in Delhi, India</a></h3>
+      <dl>
+        <dt>The question</dt><dd>Can we accurately predict electricity demand 5 minutes ahead to help grid operators make better decisions?</dd>
+        <dt>What I did</dt><dd>Built a forecasting pipeline with XGBoost across nearly 400,000 observations of Delhi's electricity consumption from 2021 to 2024.</dd>
+        <dt>Tools</dt><dd class="tools"><span>Python</span><span>Pandas</span><span>NumPy</span><span>XGBoost</span><span>Matplotlib</span><span>Jupyter</span></dd>
+      </dl>
+      <div class="actions"><a class="btn solid" href="project6.html">View full project <span class="arr">&rarr;</span></a></div>
+    </article>
+    <article class="card" data-tools="Python|Pandas|Three.js|D3.js" data-group="" data-reveal>
+      <a class="thumb" href="project5.html" tabindex="-1" aria-hidden="true"><img src="images/thumbs/Project5.png" alt="" loading="lazy"></a>
+      <h3><a href="project5.html">A Week on a Three-Phase Meter: Where the Energy Goes</a></h3>
+      <dl>
+        <dt>The question</dt><dd>Where does a building's electricity go, is the supply healthy, and what should the owner change?</dd>
+        <dt>What I did</dt><dd>Turned 10,604 one-minute readings across 102 meter channels into an interactive 3D data story. It found that 3% of the minutes used 37% of the energy, and it ends with four actions for the owner.</dd>
+        <dt>Tools</dt><dd class="tools"><span>Python</span><span>Pandas</span><span>Three.js</span><span>D3.js</span></dd>
+      </dl>
+      <div class="actions"><a class="btn solid" href="project5.html">View full project <span class="arr">&rarr;</span></a></div>
+    </article>
+  </div>
+  <div class="next-page" data-reveal>
+    <p>Curious what else I build?</p>
+    <a class="btn" href="more.html">See my other work <span class="arr">&rarr;</span></a>
+  </div>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+  </div>
+
+<footer class="bigfoot light">
+  <svg class="waves" data-mode="mesh" data-lines="16" data-opacity="0.75" data-amp="0.12" aria-hidden="true"></svg>
+  <div class="wrap">
+    
+    <div class="name-row">
+      
+      <span class="atname" tabindex="0" aria-label="Tikhala. Hover the a between h and l, or focus here, to reveal LinkedIn, Behance and email">Tikh<span class="swap"><span class="ch">a</span><span class="at" aria-hidden="true">@</span></span>la
+        <span class="at-hint" aria-hidden="true">Hover the &ldquo;a&rdquo; between h and l. Trust me.</span>
+        <ul class="at-pop">
+          <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><b><i class="fa-brands fa-linkedin"></i>LinkedIn</b><span>in/tikhalakatemecha</span></a></li>
+          <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><b><i class="fa-brands fa-behance"></i>Behance</b><span>behance.net/tikhala</span></a></li>
+          <li><a href="mailto:tikhalakatemecha@gmail.com"><b><i class="fa-solid fa-envelope"></i>Email</b><span>tikhalakatemecha@gmail.com</span></a></li>
+        </ul></span>
+    </div>
+    <div class="foot-row">
+      <p>Designed and built by Tikhala<br>Powered by D3.js &middot; &copy; 2026</p>
+      <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+</body>
+</html>

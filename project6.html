@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delhi demand forecast · Tikhala Katemecha</title>
+  <meta name="description" content="A 5-minute-ahead electricity demand forecast for Delhi built with XGBoost on four years of demand and weather data.">
+  <meta property="og:title" content="Delhi demand forecast · Tikhala Katemecha">
+  <meta property="og:description" content="A 5-minute-ahead electricity demand forecast for Delhi built with XGBoost on four years of demand and weather data.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <script>/* if a photo is missing, try the other usual names and formats */
+  window.TKimg=function(i){var a=(i.getAttribute('data-alts')||'').split(','),n=+(i.getAttribute('data-n')||0);if(n<a.length){i.setAttribute('data-n',n+1);i.src=a[n];}};</script>
+</head>
+<body class="">
+<div class="veil" aria-hidden="true"><svg class="waves" data-mode="mesh" data-lines="18" data-opacity="0.95" data-amp="0.16"></svg></div>
+<aside class="side">
+  <div class="side-head">
+    <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+    <span class="sub">Isaac Katemecha</span>
+  </div>
+  <div class="side-photo"><img class="" src="images/photo-side-1400.jpg" data-alts="images/photo-side.jpg,images/photo-side-1400.webp,images/photo-side-800.webp,images/photo-side.webp,images/photo-side.jpeg,images/photo-side.png,images/photo-side.JPG,images/photo-side.PNG,images/Photo-side.jpg" onerror="TKimg(this)" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high"></div>
+  <div class="side-foot">
+    <p class="tagline">Engineering the energy transition through data.</p>
+    <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html" aria-current="page">Energy work</a><a href="more.html">More work</a><a href="#connect">Get in touch</a></nav>
+
+  <a class="back" href="energy.html">&larr; Energy work</a>
+  <article class="article prose">
+    <p class="eyebrow">Energy work &middot; Grid and demand</p>
+    <h1 class="page-title">A Machine Learning Approach to Energy Forecasting: Electricity Demand in Delhi, India</h1>
+
+    <p class="qbox">Can we accurately predict electricity demand 5 minutes ahead to help grid operators make better decisions?</p>
+    <p>This project answers that question with four years (2021 to 2024) of 5-minute electricity demand data from Delhi, combined with weather data.</p>
+    <ul class="toolbelt"><li>Python 3</li><li>Pandas</li><li>NumPy</li><li>XGBoost</li><li>scikit-learn</li><li>Matplotlib</li><li>Seaborn</li><li>Jupyter</li></ul>
+    <img class="hero-img" src="project6images/electricpoles.jpg" alt="Electricity pylons at sunset">
+
+    <div class="facts">
+      <div><b>393,440</b><span>5-minute records, 2021 to 2024</span></div>
+      <div><b>314,928</b><span>Training samples</span></div>
+      <div><b>191.6 kW</b><span>RMSE on unseen data</span></div>
+      <div><b>88.9 kW</b><span>MAE on unseen data</span></div>
+    </div>
+
+    <h2>Project goals</h2>
+    <ol>
+      <li>Develop an accurate short-term forecasting model for electricity demand.</li>
+      <li>Engineer meaningful features from raw time-series data.</li>
+      <li>Analyse demand patterns across time scales: hourly, daily, monthly and seasonal.</li>
+      <li>Understand how weather affects electricity consumption.</li>
+      <li>Create a production-ready model with robust evaluation.</li>
+    </ol>
+
+    <h2>The data</h2>
+    <p>The dataset, from <a href="https://www.kaggle.com/datasets/yug201/delhi-5-minute-electricity-demand-for-forecasting" target="_blank" rel="noopener">Kaggle</a>, holds 393,440 records of Delhi's electricity demand at 5-minute intervals from January 2021 to December 2024. Each record has a timestamp (YYYY-MM-DD HH:mm:ss) and the target, power demand in kW, alongside weather features: temperature (&deg;C), dew point (&deg;C), relative humidity (%), wind direction (degrees), wind speed (m/s) and atmospheric pressure (hPa). The timestamp is also split into year, month, day, hour and minute, and a 3-step moving average of demand is included as a ready-made feature.</p>
+
+    <h2>Preparing the data</h2>
+    <ul>
+      <li>Converted the timestamp into a properly formatted datetime index.</li>
+      <li>Handled missing values: 540 in wind direction and 2 in the 3-step moving average.</li>
+      <li>Removed columns that carried no predictive signal.</li>
+    </ul>
+
+    <h2>Feature engineering</h2>
+    <p>Most of the model's skill comes from here. I turned the raw series into predictive signals:</p>
+    <ul>
+      <li><strong>Calendar features:</strong> hour of day, day of week (Monday = 1, Sunday = 7), day of year (1 to 366), week of year (1 January = week 1), month, quarter and a weekend flag.</li>
+      <li><strong>Lag features:</strong> demand 24 hours and 168 hours (one week) earlier.</li>
+      <li><strong>Rolling statistics:</strong> a 24-period moving average and standard deviation.</li>
+      <li><strong>Holidays:</strong> the Indian public holiday calendar.</li>
+    </ul>
+    <figure>
+      <img src="project6images/project6.png" alt="Forecast against actual demand for Delhi" loading="lazy">
+      <figcaption>Model output against actual demand.</figcaption>
+    </figure>
+
+    <h2>The model and results</h2>
+    <p>The final XGBoost model was trained on 314,928 samples and tested on 78,326 later samples it had never seen, a time-based split that mimics real forecasting. It reached an RMSE of 191.6 kW and an MAE of 88.9 kW, and it captures daily demand cycles, weekly patterns, seasonal swings, holiday effects and weather-driven fluctuations. That makes it a practical tool for load balancing and operational decisions on the grid.</p>
+    <p>What drives the forecast:</p>
+    <ul>
+      <li>Lag features dominate feature importance.</li>
+      <li>Time of day shows a clear cyclical pattern.</li>
+      <li>Seasonality has a strong effect on demand.</li>
+      <li>Temperature correlates positively with consumption.</li>
+    </ul>
+
+    <h2>The notebook</h2>
+    <p>The full Jupyter notebook is below, with every step from loading the data to evaluating the model.</p>
+    <iframe class="embed" src="tikhaladelhiproject.html" title="Jupyter notebook: Delhi electricity demand forecasting" loading="lazy"></iframe>
+
+    <h2>Technical implementation</h2>
+    <p>The model uses Python's data science stack: pandas, NumPy, Matplotlib and Seaborn for exploration, scikit-learn for evaluation, XGBoost for prediction and joblib to save the model. Visual checks confirm it follows both short-term fluctuations and long-term trends.</p>
+
+    <h2>Skills demonstrated</h2>
+    <ul>
+      <li>Time-series analysis and feature engineering: lags, rolling statistics and calendar indicators.</li>
+      <li>Building and tuning XGBoost models.</li>
+      <li>Exploratory data analysis and correlation studies.</li>
+      <li>Time-based train and test validation, evaluated with RMSE and MAE.</li>
+      <li>Translating technical findings into insights for grid stability and energy infrastructure.</li>
+    </ul>
+
+    <h2>What's next</h2>
+    <ul>
+      <li>Deploy the model as an API for real-time predictions.</li>
+      <li>Use weather forecasts, not only historical weather.</li>
+      <li>Try deep learning models such as LSTMs and Transformers.</li>
+      <li>Add economic factors such as holiday spending and industrial activity.</li>
+      <li>Combine several algorithms in an ensemble.</li>
+    </ul>
+    <div class="article-nav">
+      <a class="btn" href="energy.html">&larr; Back to Energy work</a>
+      <a class="btn solid" href="project5.html">Next: a week on a three-phase meter <span class="arr">&rarr;</span></a>
+    </div>
+  </article>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+  </div>
+
+<footer class="bigfoot light">
+  <svg class="waves" data-mode="mesh" data-lines="16" data-opacity="0.75" data-amp="0.12" aria-hidden="true"></svg>
+  <div class="wrap">
+    
+    <div class="name-row">
+      
+      <span class="atname" tabindex="0" aria-label="Tikhala. Hover the a between h and l, or focus here, to reveal LinkedIn, Behance and email">Tikh<span class="swap"><span class="ch">a</span><span class="at" aria-hidden="true">@</span></span>la
+        <span class="at-hint" aria-hidden="true">Hover the &ldquo;a&rdquo; between h and l. Trust me.</span>
+        <ul class="at-pop">
+          <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><b><i class="fa-brands fa-linkedin"></i>LinkedIn</b><span>in/tikhalakatemecha</span></a></li>
+          <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><b><i class="fa-brands fa-behance"></i>Behance</b><span>behance.net/tikhala</span></a></li>
+          <li><a href="mailto:tikhalakatemecha@gmail.com"><b><i class="fa-solid fa-envelope"></i>Email</b><span>tikhalakatemecha@gmail.com</span></a></li>
+        </ul></span>
+    </div>
+    <div class="foot-row">
+      <p>Designed and built by Tikhala<br>Powered by D3.js &middot; &copy; 2026</p>
+      <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+</body>
+</html>
