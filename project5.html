@@ -1,154 +1,167 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>A week on a three-phase meter</title>
-<meta name="claude:search" content="A scrolling data story about one week of minute-by-minute readings from a three-phase electricity meter. It opens with an interactive 3D city of bars, then moves through an animated 24-hour radial clock, a collapsible energy tree, a beeswarm of heavy-load bursts, a hexbin of power by hour, an index chart of how each phase drifts, and density contours of power factor. Flat sky blue, green and amber colours like an energy illustration.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#000000);--ink:light-dark(#0b1a12,#eaf5ee);--mute:light-dark(#4d5c54,#9db3a6);--line:light-dark(#dde8e1,#17281e);--soft:light-dark(#eef7f1,#0b1a11);
---forest:#00552a;--deep:#003018;--acc:light-dark(#00552a,#3ccf7c);--warn:light-dark(#00552a,#3ccf7c);
---a:light-dark(#00552a,#1a8a4a);--b:light-dark(#1f9d55,#3ccf7c);--c:light-dark(#8ad6a4,#b6f0c9);
---s0:light-dark(#eef8f2,#06140c);--s1:light-dark(#a8e0bc,#0b4a27);--s2:light-dark(#3fb874,#1a8a4a);--s3:light-dark(#00703a,#4fd68a);--s4:light-dark(#002e17,#c9f5d8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Red Hat Text',system-ui,sans-serif;overflow-x:clip}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-h1,h2,h3{font-family:'Red Hat Display',system-ui,sans-serif;letter-spacing:-.015em}
-h1{font-weight:700;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 14px;max-width:20ch}
-h2{font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 12px;max-width:26ch}
-p{max-width:66ch}
-.hero{position:relative;background:#000;color:#fff;overflow:hidden;padding:64px 0 44px}
-.hero .wrap{position:relative}
-.hero p.kick{color:#3ccf7c}
-.hero h1{color:#fff;font-size:clamp(34px,5vw,56px);max-width:19ch}
-.hero .lede{font-size:18px;margin:0 0 26px;color:#c9d8cf}
-.hero .stat span{color:#9db3a6}
-.hero .stat b{color:#fff}
-.stats{display:flex;flex-wrap:wrap;gap:14px 44px}
-.stat b{display:block;font:800 34px/1.1 'Red Hat Display',sans-serif}
-.stat span{font-size:14px;color:var(--mute)}
-@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.stat b{font-size:27px}}
-nav.toc{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav.toc .scroll{display:flex;gap:6px;padding:8px 0;white-space:nowrap}
-nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:10px 12px;border-radius:20px;min-height:44px;display:inline-flex;align-items:center}
-nav.toc a:hover,nav.toc a.on{background:var(--soft)}
-@media(min-width:900px){nav.toc{position:sticky;top:0}}
-.scroll{overflow-x:auto}
-.stage{background:#000;color:#eaf5ee}
-.stage .wrap{padding-top:14px;padding-bottom:16px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-.bar .sp{flex:1}
-.chip,.btn{font:500 15px 'Red Hat Text',sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #1f3a2a;background:transparent;color:#eaf5ee;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.chip i,.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.chip[aria-pressed=false]{opacity:.45}
-.btn.main{background:#00552a;color:#fff;border-color:#1a8a4a}
-button:focus-visible,a:focus-visible{outline:3px solid #3ccf7c;outline-offset:2px}
-#scene{position:relative;height:min(66vh,600px);min-height:380px;max-height:calc(100vw*1.1);border-radius:8px;overflow:hidden;touch-action:none;cursor:crosshair}
-#scene canvas{display:block;width:100%!important;height:100%!important}
-#labels{position:absolute;inset:0;pointer-events:none}
-#labels span{position:absolute;transform:translate(-50%,-50%);font-size:12px;color:#9db3a6;white-space:nowrap}
-#labels span.day{transform:translate(-100%,-50%);font-size:13px;color:#eaf5ee}
-#loading{position:absolute;inset:0;display:grid;place-items:center;color:#9db3a6}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:13px;color:#9db3a6;margin-top:8px}
-section.ch{padding:56px 0;border-bottom:1px solid var(--line)}
-.kick{font-size:14px;font-weight:600;color:var(--acc);margin:0 0 6px}
-.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:22px}
-@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
-.steps div{background:var(--soft);padding:16px 18px}
-.steps div:first-child{border-radius:8px 0 0 8px}.steps div:last-child{border-radius:0 8px 8px 0}
-@media(max-width:860px){.steps div:first-child{border-radius:8px 8px 0 0}.steps div:last-child{border-radius:0 0 8px 8px}}
-.steps b{display:block;font:800 26px/1.1 'Red Hat Display',sans-serif;color:var(--acc)}
-.steps h3{margin:6px 0 4px;font-size:17px}
-.steps p{margin:0;font-size:14px;color:var(--mute)}
-.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:22px}
-.grid3 div{border:1px solid var(--line);border-radius:8px;padding:18px 20px}
-.grid3 h3{margin:0 0 6px;font-size:19px}
-.grid3 p{margin:0;font-size:15px;color:var(--mute)}
-.recs{display:grid;gap:14px;margin-top:22px}
-.recs div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 32px;padding:18px 0;border-top:1px solid var(--line)}
-@media(max-width:760px){.recs div{grid-template-columns:minmax(0,1fr)}}
-.recs h3{margin:0;font-size:20px}
-.recs p{margin:0;color:var(--mute)}
-.dark{background:#000;color:#eaf5ee}.ch.dark p{color:#a9bdb1}.ch.dark p.kick{color:#3ccf7c}.dark .grid3 div{border-color:#17281e;background:#06120b}
-.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tools span{border:1px solid #1f3a2a;border-radius:20px;padding:6px 14px;font-size:14px;color:#cfe3d6}
-.ch p{color:var(--mute)}
-.ch p b{color:var(--ink);font-weight:600}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px 48px;align-items:center}
-@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-.viz{position:relative;width:100%}
-.viz svg{display:block;width:100%;overflow:visible}
-.viz text{fill:var(--mute);font:12px 'Red Hat Text',sans-serif}
-.viz .lab{fill:var(--ink);font-weight:600;font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
-.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
-.key span{display:inline-flex;align-items:center;gap:6px}
-.ramp{display:inline-block;width:120px;height:10px;border-radius:5px;vertical-align:middle;background:linear-gradient(90deg,var(--s0),var(--s1),var(--s2),var(--s3),var(--s4))}
-.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
-#tip{position:fixed;pointer-events:none;z-index:20;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45;display:none;max-width:260px}
-#tip b{display:block;font-size:14px}
-.node circle{cursor:pointer;stroke:var(--bg);stroke-width:2}
-.node text{fill:var(--ink);font-size:13px}
-.node text tspan{fill:var(--mute)}
-.link{fill:none;stroke:var(--line)}
-.band{position:relative;height:34px;background:var(--soft);border-radius:6px;margin:28px 0 32px}
-.band .ok{position:absolute;top:0;bottom:0;background:light-dark(#cdeefb,#173c52);border-radius:6px}
-.band .seen{position:absolute;top:8px;bottom:8px;background:var(--a);border-radius:4px}
-.band small{position:absolute;font-size:12px;color:var(--mute);white-space:nowrap;transform:translateX(-50%)}
-.band small.top{top:-20px}.band small.bot{bottom:-20px}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
-.tiles div{background:var(--soft);border-radius:8px;padding:14px 16px}
-.tiles b{display:block;font:800 24px/1.2 'Red Hat Display',sans-serif}
-.tiles span{font-size:13px;color:var(--mute)}
-ul.notes{margin:0;padding-left:20px;color:var(--mute)}ul.notes li{margin-bottom:10px;max-width:80ch}
-ul.notes li::marker{color:var(--warn)}
-details{margin-top:18px;color:var(--mute);font-size:14px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:500}
-table{border-collapse:collapse;font-size:13px;width:100%}
-th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-footer{font-size:13px;color:var(--mute);padding:22px 0 40px}
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
-@media(max-width:600px){.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A week on a three-phase meter · Tikhala Katemecha</title>
+  <meta name="description" content="A data story from one week of minute-by-minute three-phase meter readings: where the energy goes, how healthy the supply is, and four actions for the owner.">
+  <meta property="og:title" content="A week on a three-phase meter · Tikhala Katemecha">
+  <meta property="og:description" content="A data story from one week of minute-by-minute three-phase meter readings: where the energy goes, how healthy the supply is, and four actions for the owner.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <style>.meter{color-scheme:light dark;
+--bg:#ffffff;--ink:#0b1a12;--mute:#4d5c54;--line:#dde8e1;--soft:#eef7f1;
+--forest:#00552a;--deep:#003018;--acc:#00552a;--warn:#00552a;
+--a:#00552a;--b:#00a14b;--c:#8ad6a4;
+--s0:#eef8f2;--s1:#a8e0bc;--s2:#3fb874;--s3:#00703a;--s4:#002e17}
+.meter, .meter *{box-sizing:border-box;min-width:0}
+.meter .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.meter .scroll{overflow-x:auto}
+.meter .stage{background:#000;color:#eaf5ee}
+.meter .stage .wrap{padding-top:14px;padding-bottom:16px}
+.meter .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.meter .bar .sp{flex:1}
+.meter .stage .chip,.meter .stage .btn{font:500 15px 'Red Hat Text',sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #1f3a2a;background:transparent;color:#eaf5ee;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.meter .chip i,.meter .key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.meter .chip[aria-pressed=false]{opacity:.45}
+.meter .stage .btn.main{background:#00552a;color:#fff;border-color:#00a14b}
+.meter button:focus-visible,.meter a:focus-visible{outline:3px solid #00a14b;outline-offset:2px}
+.meter #scene{position:relative;height:min(66vh,600px);min-height:380px;max-height:calc(100vw*1.1);border-radius:8px;overflow:hidden;touch-action:none;cursor:crosshair}
+.meter #scene canvas{display:block;width:100%!important;height:100%!important}
+.meter #labels{position:absolute;inset:0;pointer-events:none}
+.meter #labels span{position:absolute;transform:translate(-50%,-50%);font-size:12px;color:#9db3a6;white-space:nowrap}
+.meter #labels span.day{transform:translate(-100%,-50%);font-size:13px;color:#eaf5ee}
+.meter #loading{position:absolute;inset:0;display:grid;place-items:center;color:#9db3a6}
+.meter .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:13px;color:#9db3a6;margin-top:8px}
+.meter section.ch{padding:56px 0;border-bottom:1px solid var(--line)}
+.meter .kick{font-size:14px;font-weight:600;color:var(--acc);margin:0 0 6px}
+.meter .steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:22px}
+@media(max-width:860px){.meter .steps{grid-template-columns:minmax(0,1fr)}}
+.meter .steps div{background:var(--soft);padding:16px 18px}
+.meter .steps div:first-child{border-radius:8px 0 0 8px}
+.meter .steps div:last-child{border-radius:0 8px 8px 0}
+@media(max-width:860px){.meter .steps div:first-child{border-radius:8px 8px 0 0}.meter .steps div:last-child{border-radius:0 0 8px 8px}}
+.meter .steps b{display:block;font:800 26px/1.1 'Red Hat Display',sans-serif;color:var(--acc)}
+.meter .steps h3{margin:6px 0 4px;font-size:17px}
+.meter .steps p{margin:0;font-size:14px;color:var(--mute)}
+.meter .recs{display:grid;gap:14px;margin-top:22px}
+.meter .recs div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 32px;padding:18px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.meter .recs div{grid-template-columns:minmax(0,1fr)}}
+.meter .recs h3{margin:0;font-size:20px}
+.meter .recs p{margin:0;color:var(--mute)}
+.meter .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px 48px;align-items:center}
+@media(max-width:860px){.meter .two{grid-template-columns:minmax(0,1fr)}}
+.meter .viz{position:relative;width:100%}
+.meter .viz svg{display:block;width:100%;overflow:visible}
+.meter .viz text{fill:var(--mute);font:12px 'Red Hat Text',sans-serif}
+.meter .viz .lab{fill:var(--ink);font-weight:600;font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.meter .key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.meter .key span{display:inline-flex;align-items:center;gap:6px}
+.meter .ramp{display:inline-block;width:120px;height:10px;border-radius:5px;vertical-align:middle;background:linear-gradient(90deg,var(--s0),var(--s1),var(--s2),var(--s3),var(--s4))}
+.meter .hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.meter #tip{position:fixed;pointer-events:none;z-index:20;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45;display:none;max-width:260px}
+.meter #tip b{display:block;font-size:14px}
+.meter .node circle{cursor:pointer;stroke:var(--bg);stroke-width:2}
+.meter .node text{fill:var(--ink);font-size:13px}
+.meter .node text tspan{fill:var(--mute)}
+.meter .link{fill:none;stroke:var(--line)}
+.meter .band{position:relative;height:34px;background:var(--soft);border-radius:6px;margin:28px 0 32px}
+.meter .band .ok{position:absolute;top:0;bottom:0;background:#cdeefb;border-radius:6px}
+.meter .band .seen{position:absolute;top:8px;bottom:8px;background:var(--a);border-radius:4px}
+.meter .band small{position:absolute;font-size:12px;color:var(--mute);white-space:nowrap;transform:translateX(-50%)}
+.meter .band small.top{top:-20px}
+.meter .band small.bot{bottom:-20px}
+.meter .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.meter .tiles{grid-template-columns:minmax(0,1fr)}}
+.meter .tiles div{background:var(--soft);border-radius:8px;padding:14px 16px}
+.meter .tiles b{display:block;font:800 24px/1.2 'Red Hat Display',sans-serif}
+.meter .tiles span{font-size:13px;color:var(--mute)}
+.meter ul.notes{margin:0;padding-left:20px;color:var(--mute)}
+.meter ul.notes li{margin-bottom:10px;max-width:80ch}
+.meter ul.notes li::marker{color:var(--warn)}
+.meter details{margin-top:18px;color:var(--mute);font-size:14px}
+.meter summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:500}
+.meter table{border-collapse:collapse;font-size:13px;width:100%}
+.meter th,.meter td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.meter th:first-child,.meter td:first-child{text-align:left}
+.meter .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.meter .reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.meter .reveal{opacity:1;transform:none;transition:none}.meter html{scroll-behavior:auto}}
+.meter{--acc:#00a14b;--b:#00a14b;--a:#00552a;--c:#8fd9ad;--soft:#f2f2f2;--line:#e2e2e2;--ink:#0b0b0b;--mute:#555;--bg:#fff}
+.meter .wrap{max-width:none;margin:0;padding:0}
+.meter section.ch{padding:0;border:0;margin:0 0 1rem}
+.meter .kick{font:600 var(--t-xs) var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--grey-3);margin:2.6rem 0 .5rem}
+.meter .kick + h2{margin-top:0}
+.meter .stage{border-radius:8px;overflow:hidden;margin:1.2rem 0 1rem}
+.meter .stage .wrap{padding:14px 16px 16px}
+.meter .stage .btn,.meter .stage .chip{font:600 13px var(--f-display);min-height:38px;padding:0 12px;border-color:#444;color:#fff;letter-spacing:0;text-transform:none}
+.meter .stage .btn:hover,.meter .stage .chip:hover{background:var(--accent);border-color:var(--accent);color:#000;transform:none}
+.meter .stage .btn.main{background:#fff;color:#000;border-color:#fff}
+.meter .stage .btn.main:hover{background:var(--accent);border-color:var(--accent)}
+.meter .steps b,.meter .tiles b{font-family:var(--f-display)}
+.meter .recs h3{margin:0;font-size:1.1rem}
+.meter .recs p{color:inherit}
+.meter ul.notes{color:inherit;padding-left:1.25rem}
+.meter details summary{font:600 var(--t-sm) var(--f-display)}
+.meter details summary:hover{color:var(--accent)}
+.meter #tbl{max-height:420px;overflow:auto}
+.article.meter{max-width:none}
+.article.meter > p, .article.meter > ul, .article.meter > .qbox, .article.meter > h2{max-width:760px}
+.meter .two{gap:20px 40px}
 </style>
 </head>
-<body>
-<header class="hero">
-  <div class="wrap">
-    <p class="kick">Portfolio project · Energy data analysis</p>
-    <h1>A quiet 77 W hum, broken by short bursts that use over a third of the energy</h1>
-    <p class="lede">I took one week of raw readings from a three-phase meter, 10,604 rows and 102 columns, and turned them into a clear picture of where the energy goes, how healthy the supply is, and what the owner should change.</p>
-    <div class="stats" id="stats"></div>
-  </div>
-</header>
+<body class="">
+<div class="veil" aria-hidden="true"><div class="bar"></div></div>
+<aside class="side">
+  <div class="side-photo"><picture>
+    <source type="image/webp" srcset="images/photo-side-800.webp 800w, images/photo-side-1400.webp 1400w" sizes="(max-width: 900px) 90vw, 30vw">
+    <img src="images/photo-side-1400.jpg" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high">
+  </picture></div>
+  <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+  <span class="sub">Isaac Katemecha</span>
+  <p class="tagline">Engineering the energy transition through data.</p>
+  <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+</aside>
 
-<nav class="toc"><div class="wrap scroll" id="toc">
-  <a href="#brief">The brief</a><a href="#week">The week</a><a href="#clock">Daily clock</a><a href="#tree">Where it went</a><a href="#bursts">Bursts</a><a href="#hexbin">Power by hour</a><a href="#drift">Phase drift</a><a href="#pf">Power factor</a><a href="#supply">Supply</a><a href="#actions">Actions</a><a href="#skills">Skills</a>
-</div></nav>
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html" aria-current="page">Energy work</a><a href="more.html">More work</a><a href="#connect">Get in touch</a></nav>
 
-<section class="ch" id="brief"><div class="wrap">
-  <p class="kick">The brief</p>
-  <h2>Where does our electricity go, and what should we change?</h2>
-  <p>That is the question behind most metering work, from a utility checking a feeder to a facility owner reading a bill. Here the input is a one-minute log from a three-phase, four-wire meter, 3 to 10 September 2022: voltage, current, harmonics, power, power factor and energy counters for each phase. This is how I worked through it.</p>
-  <div class="steps">
+  <a class="back" href="energy.html">&larr; Energy work</a>
+  <article class="article prose meter">
+    <p class="eyebrow">Energy work &middot; Metering and power quality</p>
+    <h1 class="page-title">A Week on a Three-Phase Meter: Where the Energy Goes</h1>
+
+    <p class="qbox">Where does our electricity go, and what should we change?</p>
+    <p>That is the question behind most metering work, from a utility checking a feeder to a facility owner reading a bill. I took one week of raw readings from a three-phase, four-wire meter, 10,604 rows and 102 columns, and turned them into a clear picture of where the energy goes, how healthy the supply is, and what the owner should change.</p>
+    <ul class="toolbelt"><li>Python 3</li><li>Pandas</li><li>NumPy</li><li>Excel</li><li>Three.js</li><li>D3.js</li></ul>
+    <img class="hero-img" src="images/thumbs/Project5.png" alt="The three-phase meter week drawn as a 3D city of bars">
+    <div class="facts" id="stats"></div>
+
+    <h2>The data</h2>
+    <p>A one-minute log from a Meatrol ME435 three-phase, four-wire meter, 3 to 10 September 2022: voltage, current, harmonics, power, power factor and energy counters for each phase, exported as a 102-column Excel sheet with multi-row headers.</p>
+
+    <h2>How I worked through it</h2>
+    <div class="steps">
     <div><b>10,604</b><h3>Ingest</h3><p>Parsed the meter's 102-column Excel export into one clean, time-indexed table.</p></div>
     <div><b>3 flags</b><h3>Validate</h3><p>Found a 20-minute gap, a 4% counter vs snapshot gap, and reverse flow on phase C.</p></div>
     <div><b>768</b><h3>Profile</h3><p>Built 15-minute slots, daily, hourly and per-phase energy for the week.</p></div>
     <div><b>85</b><h3>Diagnose</h3><p>Detected bursts above 1 kW and checked power factor and supply quality against EN 50160.</p></div>
     <div><b>4</b><h3>Recommend</h3><p>Turned the findings into actions the owner can take, with the evidence beside each.</p></div>
   </div>
-</div></section>
 
 
-
-
-<section class="stage" id="week">
+    <h2>The week in 3D</h2>
+    <p>Start here: every 15 minutes of the week as one bar, stacked by phase. Press <b>Replay the week</b> to watch it build, or drag to look around.</p>
+    <section class="stage" id="week">
   <div class="wrap">
     <div class="bar" id="ctrl">
       <button class="chip" data-p="0" aria-pressed="true" type="button"><i style="background:#0b5e31;outline:1px solid #2a9a5a"></i>Phase A</button>
@@ -164,8 +177,8 @@ footer{font-size:13px;color:var(--mute);padding:22px 0 40px}
   </div>
 </section>
 
-<main>
-  <section class="ch" id="clock"><div class="wrap two">
+
+    <section class="ch" id="clock"><div class="wrap two">
     <div class="reveal">
       <p class="kick">Chapter 1 · The daily rhythm</p>
       <h2>Every day follows the same clock, and it peaks at 18:30</h2>
@@ -239,39 +252,30 @@ footer{font-size:13px;color:var(--mute);padding:22px 0 40px}
     </div>
   </div></section>
 
-  <section class="ch" id="actions"><div class="wrap">
-    <p class="kick">Recommendations</p>
-    <h2>Four actions I would put in front of the owner</h2>
+  
+
+    <h2>Recommendations</h2>
+    <p>Four actions I would put in front of the owner, each backed by the charts above.</p>
     <div class="recs">
       <div><h3>Move evening phase C use into the midday window</h3><p>Phase C sends up to 398 W back to the grid between 09:00 and 16:00, then draws its heaviest load, 2.6 to 3.5 kW, after 18:00. If a solar inverter is confirmed on that phase, running the evening load earlier, or adding a small battery, would use that energy on site and cut the 18:00 peak that sets demand.</p></div>
       <div><h3>Rebalance the three phases</h3><p>Phase A carries 46% of the energy and phase C 23%. Moving one regular circuit from A to C would even out the load and lower the neutral current, which averaged 0.88 A.</p></div>
       <div><h3>Confirm the phase C clamp before any solar or billing study</h3><p>The midday reverse flow could also be a current clamp fitted the wrong way round. A ten-minute site check decides which, and every later study depends on it.</p></div>
       <div><h3>Bill from the counter, and log light loads better</h3><p>The meter's counter (31.2 kWh) is 4% above the summed snapshots (29.9 kWh), so billing should use the counter. Current reads 0 A below about 0.5 A, so smaller current clamps would make light-load power factor reliable.</p></div>
     </div>
-  </div></section>
 
-  <section class="ch dark" id="skills"><div class="wrap">
-    <p class="kick">What this project shows</p>
-    <h2>Engineering the energy transition through data</h2>
-    <p>The same workflow scales from one meter to a fleet, and from a week to years of data.</p>
-    <div class="grid3">
-      <div><h3>Power systems fluency</h3><p>Three-phase balance, neutral current, reactive power, harmonics and EN 50160 supply limits, read straight from raw meter channels.</p></div>
-      <div><h3>Data engineering and QA</h3><p>Messy multi-header exports parsed into tidy time series, with gaps, sensor cut-offs and counter mismatches found and explained, not hidden.</p></div>
-      <div><h3>Analysis that finds the story</h3><p>Event detection, load profiling and density analysis that turn 10,604 rows into four findings a manager can act on.</p></div>
-      <div><h3>Visual storytelling</h3><p>Interactive 3D and animated charts that let utilities, investors and clients explore the evidence themselves.</p></div>
-    </div>
-    <h3 style="margin:30px 0 4px;font-size:19px">Where this work fits</h3>
-    <div class="grid3">
-      <div><h3>Utilities and grid operators</h3><p>Phase balancing, power quality compliance and load research from smart-meter and substation data.</p></div>
-      <div><h3>Commercial and industrial clients</h3><p>Load profiles, peak and tariff strategy, and solar or battery sizing from interval data.</p></div>
-      <div><h3>Research and development institutions</h3><p>Reproducible pipelines and clear visual reporting for energy programmes and studies.</p></div>
-    </div>
-    <div class="tools"><span>Python</span><span>pandas</span><span>Three.js</span><span>D3.js</span><span>Power quality analysis</span><span>Data storytelling</span></div>
-  </div></section>
+    <h2>Technical implementation</h2>
+    <p>The meter's Excel export was parsed in Python with pandas: the stacked header rows were flattened into one name per channel, the timestamps were indexed, and the week was resampled into 15-minute slots, hourly and daily totals and per-phase energy. Bursts were detected as runs of minutes above 1 kW. The cleaned results were written to one small JSON file that the page loads. The 3D week is drawn with Three.js, and every other chart is D3.</p>
 
-  <section class="ch" id="check"><div class="wrap">
-    <p class="kick">Data quality notes</p>
-    <h2>What I checked before trusting the numbers</h2>
+    <h2>Skills demonstrated</h2>
+    <ul>
+      <li><strong>Power systems fluency:</strong> three-phase balance, neutral current, reactive power, harmonics and EN 50160 supply limits, read straight from raw meter channels.</li>
+      <li><strong>Data engineering and QA:</strong> a messy multi-header export parsed into a tidy time series, with gaps, sensor cut-offs and counter mismatches found and explained, not hidden.</li>
+      <li><strong>Analysis that finds the story:</strong> event detection, load profiling and density analysis that turn 10,604 rows into four findings a manager can act on.</li>
+      <li><strong>Visual storytelling:</strong> interactive 3D and animated charts that let utilities, investors and clients explore the evidence themselves.</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <p>What I checked before trusting the numbers:</p>
     <ul class="notes">
       <li>Phase C shows small negative power on six of eight days, only between 09:00 and 16:00, peaking at 398 W and totalling 0.4 kWh. That midday pattern points to a small solar inverter on phase C, or a current clamp fitted the wrong way round.</li>
       <li>The meter's own counter reads 31.2 kWh, while adding up the one-minute snapshots gives 29.9 kWh. The 4% gap is expected, since snapshots miss spikes between readings, so the counter is the figure to bill from.</li>
@@ -282,14 +286,58 @@ footer{font-size:13px;color:var(--mute);padding:22px 0 40px}
       <summary>See the 15-minute data as a table</summary>
       <div class="scroll" id="tbl"></div>
     </details>
-  </div></section>
-</main>
-<footer class="wrap">Source: ME435 sample data, three-phase four-wire meter log, 10,604 one-minute readings, 3 to 10 September 2022. Analysis in Python and pandas, built with Three.js and D3. A portfolio project in energy data analysis.</footer>
-<div id="tip"></div>
+  
 
+    <h2>What's next</h2>
+    <ul>
+      <li><strong>Confirm phase C on site:</strong> a short visit to tell a solar inverter from a reversed current clamp, which decides every later solar or billing study.</li>
+      <li><strong>A longer record:</strong> a full year of the same channels would show seasonal load, cooling and heating, and make tariff and battery sizing reliable.</li>
+      <li><strong>From one meter to a fleet:</strong> the pipeline is scripted end to end, so it can run across many meters and flag the same patterns automatically.</li>
+    </ul>
+    <div class="article-nav">
+      <a class="btn" href="energy.html">&larr; Back to Energy work</a>
+      <a class="btn solid" href="project7.html">Next: Proof of Green <span class="arr">&rarr;</span></a>
+    </div>
+    <div id="tip"></div>
+  </article>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+    <ul class="contact-list">
+      <li><i class="fa-solid fa-envelope"></i><a class="link" href="mailto:tikhalakatemecha@gmail.com">tikhalakatemecha@gmail.com</a></li>
+      <li><i class="fa-brands fa-linkedin"></i><a class="link" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener">linkedin.com/in/tikhalakatemecha</a></li>
+      <li><i class="fa-solid fa-chart-column"></i><a class="link" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener">Tableau Public</a></li>
+    </ul>
+  </div>
+</section>
+
+<footer class="site-foot">
+  <span><b>Tikhala</b> &middot; Engineering the energy transition through data.</span>
+  <span>Designed and built by Tikhala &middot; Powered by D3.js &middot; &copy; 2026</span>
+</footer>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-hexbin@0.2.2/build/d3-hexbin.min.js"></script>
 <script>
 {
@@ -304,13 +352,13 @@ const tip = $('tip');
 function showTip(e, html){ tip.innerHTML = html; tip.style.display='block'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX+14, y = e.clientY-10; if (x+w > innerWidth-8) x = e.clientX-w-14; if (y+h > innerHeight-8) y = innerHeight-h-8; tip.style.left = x+'px'; tip.style.top = Math.max(8,y)+'px'; }
 function hideTip(){ tip.style.display='none'; }
 
-const probe = document.createElement('i'); probe.style.display='none'; document.body.appendChild(probe);
+const probe = document.createElement('i'); probe.style.display='none'; document.querySelector('.meter').appendChild(probe);
 const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
 let C = {};
 function readColours(){ C = {a:col('--a'), b:col('--b'), c:col('--c'), ink:col('--ink'), mute:col('--mute'), line:col('--line'), bg:col('--bg'), acc:col('--acc'), seq:['--s0','--s1','--s2','--s3','--s4'].map(col)}; C.ph = [C.a,C.b,C.c]; }
 
 $('stats').innerHTML = [['31.2 kWh','used in 7 days 9 hours'],['4.3 kWh','used on a typical full day'],['77 W','typical overnight load'],['3.6 kW','highest one-minute reading']]
-  .map(([b,l])=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`).join('');
+  .map(([b,l])=>`<div><b>${b}</b><span>${l}</span></div>`).join('');
 
 const revealObs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); revealObs.unobserve(e.target);} }),{threshold:.2});
 document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
@@ -577,18 +625,18 @@ function scene3d(S){
   controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 25; controls.maxDistance = 520;
   controls.addEventListener('change', ()=>dirty = true);
-  const view = k => { if (k==='top'){ camera.position.set(0,120,8); controls.target.set(0,0,0); } else { const a = camera.aspect, m = a < 1 ? 1.3/Math.max(a,.45) : a < 1.4 ? 1.35 : 1; const tx = a < 1 ? -10 : 2; camera.position.set(tx-26*m, 5+59*m, 9+95*m); controls.target.set(tx,5,9); } controls.update(); dirty = true; };
+  const view = k => { if (k==='top'){ camera.position.set(0,120,8); controls.target.set(0,0,0); } else { const a = camera.aspect, m = a < 1 ? 1.3/Math.max(a,.45) : a < 1.4 ? 1.35 : a < 1.75 ? 1.16 : 1; const tx = a < 1 ? -10 : a < 1.75 ? -4 : 2; camera.position.set(tx-26*m, 5+59*m, 9+95*m); controls.target.set(tx,5,9); } controls.update(); dirty = true; };
   view('all');
   scene.add(new THREE.HemisphereLight(0xeafff2, 0x08140c, 0.8));
   const key = new THREE.DirectionalLight(0xffffff, 0.7); key.position.set(-40,80,60); scene.add(key);
-  const rim = new THREE.DirectionalLight(0x3ccf7c, 0.35); rim.position.set(50,30,-60); scene.add(rim);
+  const rim = new THREE.DirectionalLight(0x00a14b, 0.35); rim.position.set(50,30,-60); scene.add(rim);
   const floorMat = new THREE.MeshBasicMaterial({color:0x0b1f13, transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false});
   for (let d=0; d<ND; d++){ const t = new THREE.Mesh(new THREE.PlaneGeometry(NX, BD+0.6), floorMat); t.rotation.x = -Math.PI/2; t.position.set(0,0,Z0+d*DZ); scene.add(t); }
   const gl = new THREE.LineBasicMaterial({color:0x17331f});
   for (let h=0; h<=24; h+=3){ const x = X0+h*4; scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,0.02,Z0-BD/2-1), new THREE.Vector3(x,0.02,Z0+(ND-1)*DZ+BD/2+1)]), gl)); }
   const nd = new THREE.Mesh(new THREE.PlaneGeometry(60, BD), new THREE.MeshBasicMaterial({color:0x14281b})); nd.rotation.x = -Math.PI/2; nd.position.set(X0+30,0.03,Z0); scene.add(nd);
   const geo = new THREE.BoxGeometry(1,1,1);
-  [0x0b5e31, 0x35c474, 0xc8f5d6].forEach(c=>{ const me = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({color:c}), S.length); me.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(me); meshes.push(me); });
+  [0x0b5e31, 0x00a14b, 0xc8f5d6].forEach(c=>{ const me = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({color:c}), S.length); me.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(me); meshes.push(me); });
   hover = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:0xffffff, wireframe:true})); hover.visible = false; scene.add(hover);
   ray = new THREE.Raycaster(); mouse = new THREE.Vector2();
   layout();
@@ -601,7 +649,7 @@ function scene3d(S){
   const els = [...labels.children], v3 = new THREE.Vector3();
   const place = () => { const w = host.clientWidth, h = host.clientHeight; lab.forEach((l,i)=>{ v3.copy(l.p).project(camera); const e = els[i]; e.style.display = v3.z>1?'none':''; e.style.left = ((v3.x+1)/2*w)+'px'; e.style.top = ((1-v3.y)/2*h)+'px'; }); };
   let fitCls = -1;
-  const fit = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); const cls = w/h < 1 ? 2 : w/h < 1.4 ? 1 : 0; if (cls !== fitCls){ fitCls = cls; view('all'); } dirty = true; };
+  const fit = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); const cls = w/h < 1 ? 2 : w/h < 1.4 ? 1 : w/h < 1.75 ? 3 : 0; if (cls !== fitCls){ fitCls = cls; view('all'); } dirty = true; };
   const sceneObs = new ResizeObserver(fit); sceneObs.observe(host);
   renderer.domElement.addEventListener('pointermove', e=>{
     const r = renderer.domElement.getBoundingClientRect();
@@ -610,7 +658,7 @@ function scene3d(S){
     if (!hit){ stip.style.display='none'; hover.visible=false; dirty=true; return; }
     const i = hit.instanceId, d = S[i], tot = (on[0]?d[0]:0)+(on[1]?d[1]:0)+(on[2]?Math.max(0,d[2]):0), hh = Math.max(0.3,tot*HS);
     hover.visible = true; hover.scale.set(BW+0.25, hh+0.25, BD+0.25); hover.position.set(slotX(i), hh/2, slotZ(i));
-    stip.innerHTML = `<b>${DAYS[Math.floor(i/96)]}, ${hhmm(i%96*15)}–${hhmm(i%96*15+15)}</b><br>` + PH.map((n,k)=>`<span style="color:${['#2a9a5a','#35c474','#c8f5d6'][k]}">■</span> Phase ${n}: ${d[k]} W`).join('<br>') + `<br>Highest minute: ${d[5]} W<br>Voltage ${d[3]} V · PF ${d[4]}`;
+    stip.innerHTML = `<b>${DAYS[Math.floor(i/96)]}, ${hhmm(i%96*15)}–${hhmm(i%96*15+15)}</b><br>` + PH.map((n,k)=>`<span style="color:${['#2a9a5a','#00a14b','#c8f5d6'][k]}">■</span> Phase ${n}: ${d[k]} W`).join('<br>') + `<br>Highest minute: ${d[5]} W<br>Voltage ${d[3]} V · PF ${d[4]}`;
     stip.style.display = 'block'; const x = e.clientX-r.left, y = e.clientY-r.top;
     stip.style.left = Math.min(x+16, r.width-stip.offsetWidth-8)+'px'; stip.style.top = Math.max(8, Math.min(y-20, r.height-stip.offsetHeight-8))+'px'; dirty = true; });
   renderer.domElement.addEventListener('pointerleave', ()=>{ stip.style.display='none'; hover.visible=false; dirty=true; });
