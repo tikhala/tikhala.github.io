@@ -1,111 +1,96 @@
-<!DOCTYPE HTML>
-<html>
-
+<!DOCTYPE html>
+<html lang="en" class="no-js">
 <head>
-    <title>Tikhala Portfolio</title>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
-    <link rel="stylesheet" href="assets/css/main.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>British Airways reviews · Tikhala Katemecha</title>
+  <meta name="description" content="An interactive Tableau dashboard exploring British Airways passenger reviews from March 2016 to December 2023.">
+  <meta property="og:title" content="British Airways reviews · Tikhala Katemecha">
+  <meta property="og:description" content="An interactive Tableau dashboard exploring British Airways passenger reviews from March 2016 to December 2023.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
 </head>
+<body class="">
+<div class="veil" aria-hidden="true"><div class="bar"></div></div>
+<aside class="side">
+  <div class="side-photo"><picture>
+    <source type="image/webp" srcset="images/photo-side-800.webp 800w, images/photo-side-1400.webp 1400w" sizes="(max-width: 900px) 90vw, 30vw">
+    <img src="images/photo-side-1400.jpg" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high">
+  </picture></div>
+  <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+  <span class="sub">Isaac Katemecha</span>
+  <p class="tagline">Engineering the energy transition through data.</p>
+  <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+</aside>
 
-<body class="is-preload">
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html">Energy work</a><a href="more.html" aria-current="page">More work</a><a href="#connect">Get in touch</a></nav>
 
-    <!-- Header -->
-    <header id="header">
-        <div class="inner">
-            <a href="#" class="image avatar"><img src="images\Tikhala.jpg" alt="Display Profile Picture" /></a>
-            <h2><strong>Tikhala Isaac Katemecha</strong> </h2><br><h1>Data Analyst, Electronics and Computer Engineer</h1>
-        </div>
-    </header>
+  <a class="back" href="more.html">&larr; More work</a>
+  <article class="article prose">
+    <p class="eyebrow">More work &middot; Data visualization</p>
+    <h1 class="page-title">British Airways Passenger Reviews Dashboard in Tableau</h1>
 
-    <!-- Main -->
-    <div id="main">
+    <p class="qbox">What do British Airways passengers actually praise and complain about, and what should the airline do about it?</p>
+    <p>This interactive dashboard explores passenger reviews for British Airways from March 2016 to December 2023. Each review records the date, country, seat type, whether the passenger recommends the airline, a star rating and the type of traveller.</p>
+    <ul class="toolbelt"><li>Excel</li><li>Tableau Public</li></ul>
+    <figure>
+      <img src="project4images/BritishAirwaysDashboard.png" alt="British Airways reviews dashboard in Tableau" loading="lazy">
+    </figure>
+    <h2>Who it's for</h2>
+    <p>The dashboard helps stakeholders understand customer satisfaction, spot trends and make data-driven decisions: improving services, optimising routes and upgrading in-flight amenities.</p>
+    <h2>Explore it yourself</h2>
+    <p>The live dashboard is on my Tableau Public profile. Open it to filter the data and interact with every chart.</p>
+    <p><a class="btn solid" href="https://public.tableau.com/app/profile/tikhalakatemecha/viz/BritishAirwaysReviewsDashboard_17169908132880/BritishAirwaysDashboard" target="_blank" rel="noopener">Open the dashboard on Tableau Public <span class="arr">&rarr;</span></a></p>
+    <div class="article-nav">
+      <a class="btn" href="more.html">&larr; Back to More work</a>
+      <a class="btn solid" href="project1.html">Next: top 10 internet companies <span class="arr">&rarr;</span></a>
+    </div>
+  </article>
 
-        <!-- One -->
-        <section id="one">
-            <header class="major">
-                <h2>British Airways Passenger Reviews Dashboard in Tableau</h2>
-            </header>
-            <p>This Interactive Dashboard shows an exploration of passenger reviews for British Airways, spanning from March 2016 to December 2023. Each review includes valuable information such as the date, country, seat type, recommendation, star rating, and type of traveler. <br><br>This analysis can help stakeholders gain insights into customer satisfaction, identify trends, and make informed, data driven decisions to enhance the airline experience. improve services, optimize routes, and  enhance in-flight amenities.</p><br>
-            <img src="project4images/BritishAirwaysDashboard.png"
-                class="img-fluid ${3|rounded-top,rounded-right,rounded-bottom,rounded-left,rounded-circle,|}"
-                width="90%" alt="British Airways Dashboard">
-            <hr>
-            <a href="https://public.tableau.com/app/profile/tikhalakatemecha/viz/BritishAirwaysReviewsDashboard_17169908132880/BritishAirwaysDashboard" class="button">View Full Project on Tableau Public</a>
-            <p><br>This Dashboard is available on my Tableau Public profile. Click the button above to dive into the live dashboard, filter data, and interact with the different charts</p>
-            <hr>
-           
-            <ul class="actions">
-                <li><a href="index.html" class="button">Back to Projects</a></li>
-            </ul> <hr>
-            <h2>Let's Connect!</h2>
-						<p>Thank you for checking out my portfolio! I hope you enjoyed exploring my projects. You can also explore more of my data visualizations on Tableau Public. Feel free to view some of my brand identity development projects on Behance. <br><br><strong>Tikhala :-)</strong> </p>
-						<ul class="actions">
-							<li><a href="https://github.com/tikhala" class="button">My Github</a></li>
-							<li><a href="https://public.tableau.com/app/profile/tikhalakatemecha
-								" class="button">My Tableau Public</a></li>
-							<li><a href="https://www.behance.net/tikhala" class="button">My Behance</a></li>
-							<li><a href="www.linkedin.com/in/tikhalakatemecha" class="button">My LinkedIn</a></li>
-						
-						</ul>
-        </section>
-        <!-- Three -->
-        <section id="three">
-            <div class="row">
-                <div class="col-8 col-12-small">
-                    <form method="post" action="mailto:tikhalakatemecha@gmail.com" enctype="multipart/form-data">
-                        <div class="row gtr-uniform gtr-50">
-                            <div class="col-6 col-12-xsmall"><input type="text" name="name" id="name" placeholder="Name" /></div>
-                            <div class="col-6 col-12-xsmall"><input type="email" name="email" id="email" placeholder="Email" /></div>
-                            <div class="col-12"><textarea name="message" id="message" placeholder="Type Your Message Here" rows="4"></textarea></div>
-                        </div>
-                    </form>
-                    <ul class="actions">
-                        <li><input type="submit" value="Send Message" /></li>
-                    </ul>
-                </div>
-                <div class="col-4 col-12-small">
-                    <ul class="labeled-icons">
-                        <li>
-                            <h3 class="icon solid fa-home"><span class="label">Address</span></h3>
-                            Lilongwe, Malawi.
-                        </li>
-                        <li>
-                            <h3 class="icon solid fa-mobile-alt"><span class="label">Phone</span></h3>
-                            +265(0) 996-127-620
-                        </li>
-                        <li>
-                            <h3 class="icon solid fa-envelope"><span class="label">Email</span></h3>
-                            <a href="#">tikhalakatemecha@gmail.com</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </section>
-    <!-- Footer -->
-    <footer id="footer">
-        <div class="inner">
-            <ul class="icons">
-						
-                <li><a href="https://github.com/tikhala" class="icon brands fa-github"><span class="label">Github</span></a></li>
-                <li><a href="www.linkedin.com/in/tikhalakatemecha" class="icon brands fa-linkedin"><span class="label">Linkedin</span></a></li>
-                <li><a href="https://www.behance.net/tikhala" class="icon brands fa-behance"><span class="label"></span></a></li>
-                <li><a href="tikhalakatemecha@gmail.com" class="icon solid fa-envelope"><span class="label">Email</span></a></li>
-            </ul>
-            <ul class="copyright">
-                <li>&copy; Tikhala 2024</li>
-            </ul>
-        </div>
-    </footer>
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+    <ul class="contact-list">
+      <li><i class="fa-solid fa-envelope"></i><a class="link" href="mailto:tikhalakatemecha@gmail.com">tikhalakatemecha@gmail.com</a></li>
+      <li><i class="fa-brands fa-linkedin"></i><a class="link" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener">linkedin.com/in/tikhalakatemecha</a></li>
+      <li><i class="fa-solid fa-chart-column"></i><a class="link" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener">Tableau Public</a></li>
+    </ul>
+  </div>
+</section>
 
-<!-- Scripts -->
-    <script src="assets/js/jquery.min.js"></script>
-    <script src="assets/js/jquery.poptrox.min.js"></script>
-    <script src="assets/js/browser.min.js"></script>
-    <script src="assets/js/breakpoints.min.js"></script>
-    <script src="assets/js/util.js"></script>
-    <script src="assets/js/main.js"></script>
+<footer class="site-foot">
+  <span><b>Tikhala</b> &middot; Engineering the energy transition through data.</span>
+  <span>Designed and built by Tikhala &middot; Powered by D3.js &middot; &copy; 2026</span>
+</footer>
+  </div>
+</main>
 
-</div>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
 </body>
 </html>
