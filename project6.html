@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Proof of Green · Tikhala Katemecha</title>
-  <meta name="description" content="An automated digital monitoring, reporting and verification pipeline and weather-driven PV digital twin of the 192 MWp Cirata Floating Solar Plant.">
-  <meta property="og:title" content="Proof of Green · Tikhala Katemecha">
-  <meta property="og:description" content="An automated digital monitoring, reporting and verification pipeline and weather-driven PV digital twin of the 192 MWp Cirata Floating Solar Plant.">
+  <title>Delhi demand forecast · Tikhala Katemecha</title>
+  <meta name="description" content="A 5-minute-ahead electricity demand forecast for Delhi built with XGBoost on four years of demand and weather data.">
+  <meta property="og:title" content="Delhi demand forecast · Tikhala Katemecha">
+  <meta property="og:description" content="A 5-minute-ahead electricity demand forecast for Delhi built with XGBoost on four years of demand and weather data.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
@@ -37,86 +37,90 @@
 
   <a class="back" href="energy.html">&larr; Energy work</a>
   <article class="article prose">
-    <p class="eyebrow">Energy work &middot; Solar, MRV and carbon</p>
-    <h1 class="page-title">Proof of Green: Automated dMRV and Weather-Driven PV Digital Twin</h1>
+    <p class="eyebrow">Energy work &middot; Grid and demand</p>
+    <h1 class="page-title">A Machine Learning Approach to Energy Forecasting: Electricity Demand in Delhi, India</h1>
 
-    <p class="qbox">Can we objectively verify clean power generation and tokenize carbon offsets without expensive physical metering overhead?</p>
-    <p>This project explores that question by simulating PT PLN Nusantara Power's 192 MWp Cirata Floating Solar Plant from its November 2023 inception through September 2026, using satellite reanalysis data and automated blockchain settlement.</p>
-    <ul class="toolbelt"><li>Python 3</li><li>Streamlit</li><li>Open-Meteo API</li><li>NASA POWER API</li><li>Pandas</li><li>NumPy</li><li>Polygon (Amoy testnet)</li><li>Web3.py</li></ul>
-    <p><a class="btn solid" href="https://proof-of-green.streamlit.app/" target="_blank" rel="noopener">Explore the interactive Streamlit app <span class="arr">&rarr;</span></a></p>
-    <img class="hero-img" src="project7images/CirataThumbnails-02.png" alt="The Cirata Floating Solar Plant on its reservoir">
+    <p class="qbox">Can we accurately predict electricity demand 5 minutes ahead to help grid operators make better decisions?</p>
+    <p>This project answers that question with four years (2021 to 2024) of 5-minute electricity demand data from Delhi, combined with weather data.</p>
+    <ul class="toolbelt"><li>Python 3</li><li>Pandas</li><li>NumPy</li><li>XGBoost</li><li>scikit-learn</li><li>Matplotlib</li><li>Seaborn</li><li>Jupyter</li></ul>
+    <img class="hero-img" src="project6images/electricpoles.jpg" alt="Electricity pylons at sunset">
 
     <div class="facts">
-      <div><b>192 MWp</b><span>Plant capacity modelled</span></div>
-      <div><b>817.5 GWh</b><span>Digital twin simulated generation</span></div>
-      <div><b>720.8 GWh</b><span>High-confidence verified energy</span></div>
-      <div><b>571,565 t</b><span>Estimated CO&#8322;e offset</span></div>
+      <div><b>393,440</b><span>5-minute records, 2021 to 2024</span></div>
+      <div><b>314,928</b><span>Training samples</span></div>
+      <div><b>191.6 kW</b><span>RMSE on unseen data</span></div>
+      <div><b>88.9 kW</b><span>MAE on unseen data</span></div>
     </div>
-
-    <h2>Why it matters</h2>
-    <p>Traditional monitoring, reporting and verification (MRV) relies on manual audits and costly SCADA or smart-meter integrations. Those costs often erode the financial viability of small and medium renewable projects in developing markets. To solve this, I engineered an end-to-end automated verification pipeline and tested it against Indonesia's flagship 192 MWp Cirata Floating Solar Plant.</p>
 
     <h2>Project goals</h2>
     <ol>
-      <li>Develop an automated, low-cost digital MRV (dMRV) pipeline for utility-scale and distributed solar assets.</li>
-      <li>Build a physics-informed, weather-driven PV digital twin that simulates hourly power output without live SCADA telemetry.</li>
-      <li>Cross-validate simulated energy yields against independent satellite datasets, to detect anomalies and establish a high-confidence "verified energy" baseline.</li>
-      <li>Quantify avoided greenhouse gas emissions using regional grid emission factors.</li>
-      <li>Automate the issuance of on-chain Renewable Energy Certificates (RECs) and carbon offset NFTs on the Polygon blockchain, to lower financing barriers for Global South microgrids.</li>
+      <li>Develop an accurate short-term forecasting model for electricity demand.</li>
+      <li>Engineer meaningful features from raw time-series data.</li>
+      <li>Analyse demand patterns across time scales: hourly, daily, monthly and seasonal.</li>
+      <li>Understand how weather affects electricity consumption.</li>
+      <li>Create a production-ready model with robust evaluation.</li>
     </ol>
 
     <h2>The data</h2>
+    <p>The dataset, from <a href="https://www.kaggle.com/datasets/yug201/delhi-5-minute-electricity-demand-for-forecasting" target="_blank" rel="noopener">Kaggle</a>, holds 393,440 records of Delhi's electricity demand at 5-minute intervals from January 2021 to December 2024. Each record has a timestamp (YYYY-MM-DD HH:mm:ss) and the target, power demand in kW, alongside weather features: temperature (&deg;C), dew point (&deg;C), relative humidity (%), wind direction (degrees), wind speed (m/s) and atmospheric pressure (hPa). The timestamp is also split into year, month, day, hour and minute, and a 3-step moving average of demand is included as a ready-made feature.</p>
+
+    <h2>Preparing the data</h2>
     <ul>
-      <li><strong>Multi-source API ingestion:</strong> automated daily retrieval of hourly global horizontal irradiance (GHI), direct and diffuse radiation, and ambient temperature from the Open-Meteo Historical Weather API (ERA5 reanalysis).</li>
-      <li><strong>Independent ground-truthing:</strong> parallel irradiance and meteorological data from the NASA POWER API, used as an independent verification benchmark.</li>
-      <li><strong>Temporal alignment and cleaning:</strong> timestamps standardised to WIB (UTC+7) from plant inception (9 November 2023) to 1 September 2026, handling API latency and flagging days where the two satellite sources disagree.</li>
-      <li><strong>Parameterisation:</strong> fixed plant specifications, including DC capacity (192 MWp), inverter efficiency, temperature coefficients and floating-PV cooling factors, based on publicly documented Cirata engineering parameters.</li>
+      <li>Converted the timestamp into a properly formatted datetime index.</li>
+      <li>Handled missing values: 540 in wind direction and 2 in the 3-step moving average.</li>
+      <li>Removed columns that carried no predictive signal.</li>
     </ul>
 
-    <h2>How the pipeline works</h2>
-    <p>Hourly ERA5 weather variables feed a thermodynamic PV performance model, and the digital twin estimates hourly energy yield. To prevent single-source bias or tampering, every daily generation profile is scored against NASA POWER satellite estimates. Days within the variance threshold pass verification, and anomalies are flagged for review. Verified MWh are converted into avoided emissions using Indonesia's national grid emission factor (0.793 kg CO&#8322;/kWh) and queued for automated smart-contract minting on the Polygon Amoy testnet.</p>
-    <ol>
-      <li><strong>Weather-to-PV digital twin:</strong> ingests hourly ERA5 irradiance and ambient temperature, applies cell-temperature derating and system losses, and computes simulated hourly AC output.</li>
-      <li><strong>Independent cross-validation:</strong> compares daily twin output against NASA POWER irradiance models to calculate validation scores, filter outliers and isolate verified energy blocks.</li>
-      <li><strong>Carbon accounting and interval minting:</strong> converts verified MWh into tonnes of avoided CO&#8322; and triggers Web3 transactions that mint verifiable energy certificates on Polygon.</li>
-    </ol>
+    <h2>Feature engineering</h2>
+    <p>Most of the model's skill comes from here. I turned the raw series into predictive signals:</p>
+    <ul>
+      <li><strong>Calendar features:</strong> hour of day, day of week (Monday = 1, Sunday = 7), day of year (1 to 366), week of year (1 January = week 1), month, quarter and a weekend flag.</li>
+      <li><strong>Lag features:</strong> demand 24 hours and 168 hours (one week) earlier.</li>
+      <li><strong>Rolling statistics:</strong> a 24-period moving average and standard deviation.</li>
+      <li><strong>Holidays:</strong> the Indian public holiday calendar.</li>
+    </ul>
     <figure>
-      <img src="project7images/Cirataproject7.png" alt="Proof of Green architecture and results dashboard" loading="lazy">
-      <figcaption>Pipeline architecture and cumulative results, 9 November 2023 to 1 September 2026.</figcaption>
+      <img src="project6images/project6.png" alt="Forecast against actual demand for Delhi" loading="lazy">
+      <figcaption>Model output against actual demand.</figcaption>
     </figure>
 
-    <h2>Results, 9 Nov 2023 to 1 Sep 2026</h2>
+    <h2>The model and results</h2>
+    <p>The final XGBoost model was trained on 314,928 samples and tested on 78,326 later samples it had never seen, a time-based split that mimics real forecasting. It reached an RMSE of 191.6 kW and an MAE of 88.9 kW, and it captures daily demand cycles, weekly patterns, seasonal swings, holiday effects and weather-driven fluctuations. That makes it a practical tool for load balancing and operational decisions on the grid.</p>
+    <p>What drives the forecast:</p>
     <ul>
-      <li><strong>Digital twin simulated generation:</strong> 817,489,085 kWh (about 817.5 GWh)</li>
-      <li><strong>NASA POWER expected generation:</strong> 748,569,057 kWh (about 748.6 GWh)</li>
-      <li><strong>High-confidence verified energy:</strong> 720,762 MWh (about 720.8 GWh)</li>
-      <li><strong>Estimated CO&#8322; offset:</strong> 571,565 tonnes of CO&#8322;e</li>
-      <li><strong>Tokenization logic:</strong> quarterly historical batch minting and dynamic forward minting at 1 NFT per 50,000 MWh (50 GWh), tunable down to kWh increments for rural microgrids.</li>
+      <li>Lag features dominate feature importance.</li>
+      <li>Time of day shows a clear cyclical pattern.</li>
+      <li>Seasonality has a strong effect on demand.</li>
+      <li>Temperature correlates positively with consumption.</li>
     </ul>
-    <p>Across nearly three years of tropical weather, the ERA5-driven model tracked the NASA POWER benchmark closely, capturing monsoon irradiance dips and dry-season peaks.</p>
+
+    <h2>The notebook</h2>
+    <p>The full Jupyter notebook is below, with every step from loading the data to evaluating the model.</p>
+    <iframe class="embed" src="tikhaladelhiproject.html" title="Jupyter notebook: Delhi electricity demand forecasting" loading="lazy"></iframe>
 
     <h2>Technical implementation</h2>
-    <p>The pipeline is built entirely in Python: pandas and NumPy for vectorised time-series modelling and cross-dataset variance scoring, requests for automated REST API ingestion, and Streamlit for real-time executive visualisation. On the settlement layer, Web3.py talks to Solidity smart contracts deployed on the Polygon Amoy testnet.</p>
-    <p>Building the Web3 bridge also surfaced real distributed-systems problems, especially testnet RPC latency and gas estimation errors during automated batch runs. Solving them was hands-on practice in fault-tolerant pipeline engineering.</p>
+    <p>The model uses Python's data science stack: pandas, NumPy, Matplotlib and Seaborn for exploration, scikit-learn for evaluation, XGBoost for prediction and joblib to save the model. Visual checks confirm it follows both short-term fluctuations and long-term trends.</p>
 
     <h2>Skills demonstrated</h2>
     <ul>
-      <li><strong>Energy and PV modelling:</strong> translating meteorological reanalysis data (GHI, ambient temperature) into electrical output using physical PV parameters and loss modelling.</li>
-      <li><strong>Data engineering and validation:</strong> automated ETL from multiple external APIs (Open-Meteo, NASA POWER), cross-source anomaly detection and time-series data integrity.</li>
-      <li><strong>Carbon accounting and ESG metrics:</strong> applying regional grid emission factors to quantify verifiable environmental impact for green finance reporting.</li>
-      <li><strong>Full-stack analytics and Web3:</strong> interactive dashboards in Streamlit, and Python pipelines connected to EVM-compatible networks (Polygon).</li>
+      <li>Time-series analysis and feature engineering: lags, rolling statistics and calendar indicators.</li>
+      <li>Building and tuning XGBoost models.</li>
+      <li>Exploratory data analysis and correlation studies.</li>
+      <li>Time-based train and test validation, evaluated with RMSE and MAE.</li>
+      <li>Translating technical findings into insights for grid stability and energy infrastructure.</li>
     </ul>
 
     <h2>What's next</h2>
     <ul>
-      <li><strong>Live SCADA and inverter telemetry:</strong> connect real-time Modbus or MQTT meter feeds to turn the weather-driven twin into a true hybrid twin that detects panel degradation and soiling.</li>
-      <li><strong>Gas and nonce management:</strong> robust transaction queuing and dynamic gas-fee estimation on Polygon to remove testnet execution drops.</li>
-      <li><strong>Machine-learning bias correction:</strong> a gradient-boosted regressor (XGBoost or LightGBM) trained on plant telemetry to calibrate satellite-to-ground irradiance bias.</li>
-      <li><strong>Microgrid scaling:</strong> lower the minting threshold from 50 GWh to 100 kWh increments to support community solar mini-grids across Southeast Asia and Sub-Saharan Africa.</li>
+      <li>Deploy the model as an API for real-time predictions.</li>
+      <li>Use weather forecasts, not only historical weather.</li>
+      <li>Try deep learning models such as LSTMs and Transformers.</li>
+      <li>Add economic factors such as holiday spending and industrial activity.</li>
+      <li>Combine several algorithms in an ensemble.</li>
     </ul>
     <div class="article-nav">
       <a class="btn" href="energy.html">&larr; Back to Energy work</a>
-      <a class="btn solid" href="project6.html">Next: Delhi demand forecast <span class="arr">&rarr;</span></a>
+      <a class="btn solid" href="project5.html">Next: a week on a three-phase meter <span class="arr">&rarr;</span></a>
     </div>
   </article>
 
