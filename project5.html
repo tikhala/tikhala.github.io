@@ -1,1 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A week on a three-phase meter</title>
+<meta name="claude:search" content="A scrolling data story about one week of minute-by-minute readings from a three-phase electricity meter. It opens with an interactive 3D city of bars, then moves through an animated 24-hour radial clock, a collapsible energy tree, a beeswarm of heavy-load bursts, a hexbin of power by hour, an index chart of how each phase drifts, and density contours of power factor. Flat sky blue, green and amber colours like an energy illustration.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#000000);--ink:light-dark(#0b1a12,#eaf5ee);--mute:light-dark(#4d5c54,#9db3a6);--line:light-dark(#dde8e1,#17281e);--soft:light-dark(#eef7f1,#0b1a11);
+--forest:#00552a;--deep:#003018;--acc:light-dark(#00552a,#3ccf7c);--warn:light-dark(#00552a,#3ccf7c);
+--a:light-dark(#00552a,#1a8a4a);--b:light-dark(#1f9d55,#3ccf7c);--c:light-dark(#8ad6a4,#b6f0c9);
+--s0:light-dark(#eef8f2,#06140c);--s1:light-dark(#a8e0bc,#0b4a27);--s2:light-dark(#3fb874,#1a8a4a);--s3:light-dark(#00703a,#4fd68a);--s4:light-dark(#002e17,#c9f5d8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Red Hat Text',system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:'Red Hat Display',system-ui,sans-serif;letter-spacing:-.015em}
+h1{font-weight:700;font-size:clamp(32px,4.6vw,52px);line-height:1.05;margin:0 0 14px;max-width:20ch}
+h2{font-weight:700;font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0 0 12px;max-width:26ch}
+p{max-width:66ch}
+.hero{position:relative;background:#000;color:#fff;overflow:hidden;padding:64px 0 44px}
+.hero .wrap{position:relative}
+.hero p.kick{color:#3ccf7c}
+.hero h1{color:#fff;font-size:clamp(34px,5vw,56px);max-width:19ch}
+.hero .lede{font-size:18px;margin:0 0 26px;color:#c9d8cf}
+.hero .stat span{color:#9db3a6}
+.hero .stat b{color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:14px 44px}
+.stat b{display:block;font:800 34px/1.1 'Red Hat Display',sans-serif}
+.stat span{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.stat b{font-size:27px}}
+nav.toc{position:relative;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:6px;padding:8px 0;white-space:nowrap}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;font-weight:500;padding:10px 12px;border-radius:20px;min-height:44px;display:inline-flex;align-items:center}
+nav.toc a:hover,nav.toc a.on{background:var(--soft)}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+.scroll{overflow-x:auto}
+.stage{background:#000;color:#eaf5ee}
+.stage .wrap{padding-top:14px;padding-bottom:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bar .sp{flex:1}
+.chip,.btn{font:500 15px 'Red Hat Text',sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #1f3a2a;background:transparent;color:#eaf5ee;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i,.key i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.chip[aria-pressed=false]{opacity:.45}
+.btn.main{background:#00552a;color:#fff;border-color:#1a8a4a}
+button:focus-visible,a:focus-visible{outline:3px solid #3ccf7c;outline-offset:2px}
+#scene{position:relative;height:min(66vh,600px);min-height:380px;max-height:calc(100vw*1.1);border-radius:8px;overflow:hidden;touch-action:none;cursor:crosshair}
+#scene canvas{display:block;width:100%!important;height:100%!important}
+#labels{position:absolute;inset:0;pointer-events:none}
+#labels span{position:absolute;transform:translate(-50%,-50%);font-size:12px;color:#9db3a6;white-space:nowrap}
+#labels span.day{transform:translate(-100%,-50%);font-size:13px;color:#eaf5ee}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:#9db3a6}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font-size:13px;color:#9db3a6;margin-top:8px}
+section.ch{padding:56px 0;border-bottom:1px solid var(--line)}
+.kick{font-size:14px;font-weight:600;color:var(--acc);margin:0 0 6px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:22px}
+@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--soft);padding:16px 18px}
+.steps div:first-child{border-radius:8px 0 0 8px}.steps div:last-child{border-radius:0 8px 8px 0}
+@media(max-width:860px){.steps div:first-child{border-radius:8px 8px 0 0}.steps div:last-child{border-radius:0 0 8px 8px}}
+.steps b{display:block;font:800 26px/1.1 'Red Hat Display',sans-serif;color:var(--acc)}
+.steps h3{margin:6px 0 4px;font-size:17px}
+.steps p{margin:0;font-size:14px;color:var(--mute)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:22px}
+.grid3 div{border:1px solid var(--line);border-radius:8px;padding:18px 20px}
+.grid3 h3{margin:0 0 6px;font-size:19px}
+.grid3 p{margin:0;font-size:15px;color:var(--mute)}
+.recs{display:grid;gap:14px;margin-top:22px}
+.recs div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 32px;padding:18px 0;border-top:1px solid var(--line)}
+@media(max-width:760px){.recs div{grid-template-columns:minmax(0,1fr)}}
+.recs h3{margin:0;font-size:20px}
+.recs p{margin:0;color:var(--mute)}
+.dark{background:#000;color:#eaf5ee}.ch.dark p{color:#a9bdb1}.ch.dark p.kick{color:#3ccf7c}.dark .grid3 div{border-color:#17281e;background:#06120b}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.tools span{border:1px solid #1f3a2a;border-radius:20px;padding:6px 14px;font-size:14px;color:#cfe3d6}
+.ch p{color:var(--mute)}
+.ch p b{color:var(--ink);font-weight:600}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px 48px;align-items:center}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.viz{position:relative;width:100%}
+.viz svg{display:block;width:100%;overflow:visible}
+.viz text{fill:var(--mute);font:12px 'Red Hat Text',sans-serif}
+.viz .lab{fill:var(--ink);font-weight:600;font-size:13px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.key span{display:inline-flex;align-items:center;gap:6px}
+.ramp{display:inline-block;width:120px;height:10px;border-radius:5px;vertical-align:middle;background:linear-gradient(90deg,var(--s0),var(--s1),var(--s2),var(--s3),var(--s4))}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+#tip{position:fixed;pointer-events:none;z-index:20;background:var(--bg);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.14);border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45;display:none;max-width:260px}
+#tip b{display:block;font-size:14px}
+.node circle{cursor:pointer;stroke:var(--bg);stroke-width:2}
+.node text{fill:var(--ink);font-size:13px}
+.node text tspan{fill:var(--mute)}
+.link{fill:none;stroke:var(--line)}
+.band{position:relative;height:34px;background:var(--soft);border-radius:6px;margin:28px 0 32px}
+.band .ok{position:absolute;top:0;bottom:0;background:light-dark(#cdeefb,#173c52);border-radius:6px}
+.band .seen{position:absolute;top:8px;bottom:8px;background:var(--a);border-radius:4px}
+.band small{position:absolute;font-size:12px;color:var(--mute);white-space:nowrap;transform:translateX(-50%)}
+.band small.top{top:-20px}.band small.bot{bottom:-20px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tiles div{background:var(--soft);border-radius:8px;padding:14px 16px}
+.tiles b{display:block;font:800 24px/1.2 'Red Hat Display',sans-serif}
+.tiles span{font-size:13px;color:var(--mute)}
+ul.notes{margin:0;padding-left:20px;color:var(--mute)}ul.notes li{margin-bottom:10px;max-width:80ch}
+ul.notes li::marker{color:var(--warn)}
+details{margin-top:18px;color:var(--mute);font-size:14px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:500}
+table{border-collapse:collapse;font-size:13px;width:100%}
+th,td{padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+footer{font-size:13px;color:var(--mute);padding:22px 0 40px}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+@media(max-width:600px){.scroll .name{position:sticky;inset-inline-start:0;background:var(--bg)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kick">Portfolio project · Energy data analysis</p>
+    <h1>A quiet 77 W hum, broken by short bursts that use over a third of the energy</h1>
+    <p class="lede">I took one week of raw readings from a three-phase meter, 10,604 rows and 102 columns, and turned them into a clear picture of where the energy goes, how healthy the supply is, and what the owner should change.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
 
+<nav class="toc"><div class="wrap scroll" id="toc">
+  <a href="#brief">The brief</a><a href="#week">The week</a><a href="#clock">Daily clock</a><a href="#tree">Where it went</a><a href="#bursts">Bursts</a><a href="#hexbin">Power by hour</a><a href="#drift">Phase drift</a><a href="#pf">Power factor</a><a href="#supply">Supply</a><a href="#actions">Actions</a><a href="#skills">Skills</a>
+</div></nav>
+
+<section class="ch" id="brief"><div class="wrap">
+  <p class="kick">The brief</p>
+  <h2>Where does our electricity go, and what should we change?</h2>
+  <p>That is the question behind most metering work, from a utility checking a feeder to a facility owner reading a bill. Here the input is a one-minute log from a three-phase, four-wire meter, 3 to 10 September 2022: voltage, current, harmonics, power, power factor and energy counters for each phase. This is how I worked through it.</p>
+  <div class="steps">
+    <div><b>10,604</b><h3>Ingest</h3><p>Parsed the meter's 102-column Excel export into one clean, time-indexed table.</p></div>
+    <div><b>3 flags</b><h3>Validate</h3><p>Found a 20-minute gap, a 4% counter vs snapshot gap, and reverse flow on phase C.</p></div>
+    <div><b>768</b><h3>Profile</h3><p>Built 15-minute slots, daily, hourly and per-phase energy for the week.</p></div>
+    <div><b>85</b><h3>Diagnose</h3><p>Detected bursts above 1 kW and checked power factor and supply quality against EN 50160.</p></div>
+    <div><b>4</b><h3>Recommend</h3><p>Turned the findings into actions the owner can take, with the evidence beside each.</p></div>
+  </div>
+</div></section>
+
+
+
+
+<section class="stage" id="week">
+  <div class="wrap">
+    <div class="bar" id="ctrl">
+      <button class="chip" data-p="0" aria-pressed="true" type="button"><i style="background:#0b5e31;outline:1px solid #2a9a5a"></i>Phase A</button>
+      <button class="chip" data-p="1" aria-pressed="true" type="button"><i style="background:#3ccf7c"></i>Phase B</button>
+      <button class="chip" data-p="2" aria-pressed="true" type="button"><i style="background:#b6f0c9"></i>Phase C</button>
+      <span class="sp"></span>
+      <button class="btn" id="vTop" type="button">From above</button>
+      <button class="btn" id="vAll" type="button">Overview</button>
+      <button class="btn main" id="replay" type="button">Replay the week</button>
+    </div>
+    <div id="scene"><div id="loading">Loading the 3D scene…</div><div id="labels"></div></div>
+    <div class="foot"><span>One bar per 15 minutes, stacked by phase. Drag to orbit, hover a bar for its readings. Bars under the floor are phase C power flowing back to the grid.</span><span id="replayInfo"></span></div>
+  </div>
+</section>
+
+<main>
+  <section class="ch" id="clock"><div class="wrap two">
+    <div class="reveal">
+      <p class="kick">Chapter 1 · The daily rhythm</p>
+      <h2>Every day follows the same clock, and it peaks at 18:30</h2>
+      <p>Folding all eight days onto one 24-hour dial shows the routine. Nights hold steady at <b>60 to 80 W</b>. Use climbs through the morning, and the evening brings the busiest 15 minutes of the day: <b>596 W on average at 18:30</b>, mostly phase C, with phase A behind it.</p>
+      <p class="hint">Hover the dial for each 15-minute slot.</p>
+    </div>
+    <div class="viz" id="vClock"></div>
+  </div></section>
+
+  <section class="ch" id="tree"><div class="wrap">
+    <div class="reveal">
+      <p class="kick">Chapter 2 · Where the 31.2 kWh went</p>
+      <h2>Phase A carries the steady load, B and C carry the heavy bursts</h2>
+      <p>Phase A used <b>46%</b> of the week's energy, and almost all of it as a steady base under 1 kW. Phases B and C used less in total, but about half of their energy came in heavy bursts above 1 kW, mostly in the afternoon and evening.</p>
+      <p class="hint">Click a circle to open or close a branch. Circle size is energy.</p>
+    </div>
+    <div class="viz" id="vTree" style="margin-top:20px"></div>
+  </div></section>
+
+  <section class="ch" id="bursts"><div class="wrap">
+    <div class="reveal">
+      <p class="kick">Chapter 3 · The rare heavy minutes</p>
+      <h2>85 bursts above 1 kW, only 3% of the minutes, used 37% of the energy</h2>
+      <p>Each circle is one burst, placed at the time of day it started, sized by its energy. Phase A bursts are many and small, like a kettle or an iron: 44 of them, most under 10 minutes. Phase B bursts last longest, up to 55 minutes, like an air conditioner or washing machine. Phase C's 2.6 to 3.5 kW evening blocks show as a tight cluster of large circles between 18:00 and 20:00, repeated on four evenings.</p>
+    </div>
+    <div class="viz" id="vSwarm"></div>
+    <div class="key" id="kSwarm"></div>
+  </div></section>
+
+  <section class="ch" id="hexbin"><div class="wrap two">
+    <div class="reveal">
+      <p class="kick">Chapter 4 · Power by hour</p>
+      <h2>Half of all minutes sit in a narrow 60–155 W band, around the clock</h2>
+      <p>Every one of the 10,604 readings is placed by its hour and its power, on a log scale, and counted into hexagons. The dense core is the everyday load. Above it, the sparse cells from 08:00 to 22:00 are the bursts from chapter 3: rare on any one day, but heavy.</p>
+      <p class="key"><span>Fewer minutes</span><span class="ramp"></span><span>More minutes</span></p>
+    </div>
+    <div class="viz" id="vHex"></div>
+  </div></section>
+
+  <section class="ch" id="drift"><div class="wrap">
+    <div class="reveal">
+      <p class="kick">Chapter 5 · Phase drift</p>
+      <h2>Phase C swells mid-week, then fades almost to nothing</h2>
+      <p>Each line is a phase's 24-hour rolling average, shown as change from a starting point. Move your pointer across the chart to pick a different start. From the first evening, phase C climbs to about six times its starting level by 6 September as the evening blocks arrive, then fades to a quarter of it by the end. Phase A rises gently, and phase B jumps at the very end after Friday night's long runs.</p>
+    </div>
+    <div class="viz" id="vIdx"></div>
+  </div></section>
+
+  <section class="ch" id="pf"><div class="wrap two">
+    <div class="reveal">
+      <p class="kick">Chapter 6 · Power factor</p>
+      <h2>Power factor is poor at light load and climbs to 0.93 under heavy load</h2>
+      <p>Density contours show where the readings gather, over a dot for each minute. The densest island sits at <b>100–200 W with a power factor near 0.35</b>. Reactive power is negative 79% of the time, so the light load is capacitive, typical of chargers, LED drivers and electronics. As heating-type loads switch on above 1 kW, the readings slide up to a power factor of about 0.93.</p>
+    </div>
+    <div class="viz" id="vPf"></div>
+  </div></section>
+
+  <section class="ch" id="supply"><div class="wrap two">
+    <div class="reveal">
+      <p class="kick">Chapter 7 · Quality of supply</p>
+      <h2>The supply itself is healthy all week</h2>
+      <p>Every phase voltage reading stayed between <b>229.9 and 244.7 V</b>, well inside the ±10% band around 230 V that EN 50160 allows. Voltage is highest at night, about 240 V, and dips by 3 V in the morning as the street's load rises.</p>
+    </div>
+    <div>
+      <div class="band" id="vband"></div>
+      <div class="tiles">
+        <div><b>49.91–50.08 Hz</b><span>frequency, limit 49.5–50.5</span></div>
+        <div><b>4.0%</b><span>highest voltage distortion, limit 8%</span></div>
+        <div><b>0.6%</b><span>typical voltage spread between phases</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="ch" id="actions"><div class="wrap">
+    <p class="kick">Recommendations</p>
+    <h2>Four actions I would put in front of the owner</h2>
+    <div class="recs">
+      <div><h3>Move evening phase C use into the midday window</h3><p>Phase C sends up to 398 W back to the grid between 09:00 and 16:00, then draws its heaviest load, 2.6 to 3.5 kW, after 18:00. If a solar inverter is confirmed on that phase, running the evening load earlier, or adding a small battery, would use that energy on site and cut the 18:00 peak that sets demand.</p></div>
+      <div><h3>Rebalance the three phases</h3><p>Phase A carries 46% of the energy and phase C 23%. Moving one regular circuit from A to C would even out the load and lower the neutral current, which averaged 0.88 A.</p></div>
+      <div><h3>Confirm the phase C clamp before any solar or billing study</h3><p>The midday reverse flow could also be a current clamp fitted the wrong way round. A ten-minute site check decides which, and every later study depends on it.</p></div>
+      <div><h3>Bill from the counter, and log light loads better</h3><p>The meter's counter (31.2 kWh) is 4% above the summed snapshots (29.9 kWh), so billing should use the counter. Current reads 0 A below about 0.5 A, so smaller current clamps would make light-load power factor reliable.</p></div>
+    </div>
+  </div></section>
+
+  <section class="ch dark" id="skills"><div class="wrap">
+    <p class="kick">What this project shows</p>
+    <h2>Engineering the energy transition through data</h2>
+    <p>The same workflow scales from one meter to a fleet, and from a week to years of data.</p>
+    <div class="grid3">
+      <div><h3>Power systems fluency</h3><p>Three-phase balance, neutral current, reactive power, harmonics and EN 50160 supply limits, read straight from raw meter channels.</p></div>
+      <div><h3>Data engineering and QA</h3><p>Messy multi-header exports parsed into tidy time series, with gaps, sensor cut-offs and counter mismatches found and explained, not hidden.</p></div>
+      <div><h3>Analysis that finds the story</h3><p>Event detection, load profiling and density analysis that turn 10,604 rows into four findings a manager can act on.</p></div>
+      <div><h3>Visual storytelling</h3><p>Interactive 3D and animated charts that let utilities, investors and clients explore the evidence themselves.</p></div>
+    </div>
+    <h3 style="margin:30px 0 4px;font-size:19px">Where this work fits</h3>
+    <div class="grid3">
+      <div><h3>Utilities and grid operators</h3><p>Phase balancing, power quality compliance and load research from smart-meter and substation data.</p></div>
+      <div><h3>Commercial and industrial clients</h3><p>Load profiles, peak and tariff strategy, and solar or battery sizing from interval data.</p></div>
+      <div><h3>Research and development institutions</h3><p>Reproducible pipelines and clear visual reporting for energy programmes and studies.</p></div>
+    </div>
+    <div class="tools"><span>Python</span><span>pandas</span><span>Three.js</span><span>D3.js</span><span>Power quality analysis</span><span>Data storytelling</span></div>
+  </div></section>
+
+  <section class="ch" id="check"><div class="wrap">
+    <p class="kick">Data quality notes</p>
+    <h2>What I checked before trusting the numbers</h2>
+    <ul class="notes">
+      <li>Phase C shows small negative power on six of eight days, only between 09:00 and 16:00, peaking at 398 W and totalling 0.4 kWh. That midday pattern points to a small solar inverter on phase C, or a current clamp fitted the wrong way round.</li>
+      <li>The meter's own counter reads 31.2 kWh, while adding up the one-minute snapshots gives 29.9 kWh. The 4% gap is expected, since snapshots miss spikes between readings, so the counter is the figure to bill from.</li>
+      <li>Readings are missing for 20 minutes on 3 September, from 15:03 to 15:23.</li>
+      <li>Many current readings are exactly 0 A at light load, so the meter seems to cut off below about 0.5 A per phase. Light-load power factor is less certain because of this.</li>
+    </ul>
+    <details>
+      <summary>See the 15-minute data as a table</summary>
+      <div class="scroll" id="tbl"></div>
+    </details>
+  </div></section>
+</main>
+<footer class="wrap">Source: ME435 sample data, three-phase four-wire meter log, 10,604 one-minute readings, 3 to 10 September 2022. Analysis in Python and pandas, built with Three.js and D3. A portfolio project in energy data analysis.</footer>
+<div id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-hexbin@0.2.2/build/d3-hexbin.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+
+const esc = s => String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DAYS = ['Sat 3 Sep','Sun 4 Sep','Mon 5 Sep','Tue 6 Sep','Wed 7 Sep','Thu 8 Sep','Fri 9 Sep','Sat 10 Sep'];
+const PH = ['A','B','C'];
+const hhmm = m => String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.round(m%60)).padStart(2,'0');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tip = $('tip');
+function showTip(e, html){ tip.innerHTML = html; tip.style.display='block'; const w = tip.offsetWidth, h = tip.offsetHeight; let x = e.clientX+14, y = e.clientY-10; if (x+w > innerWidth-8) x = e.clientX-w-14; if (y+h > innerHeight-8) y = innerHeight-h-8; tip.style.left = x+'px'; tip.style.top = Math.max(8,y)+'px'; }
+function hideTip(){ tip.style.display='none'; }
+
+const probe = document.createElement('i'); probe.style.display='none'; document.body.appendChild(probe);
+const col = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
+let C = {};
+function readColours(){ C = {a:col('--a'), b:col('--b'), c:col('--c'), ink:col('--ink'), mute:col('--mute'), line:col('--line'), bg:col('--bg'), acc:col('--acc'), seq:['--s0','--s1','--s2','--s3','--s4'].map(col)}; C.ph = [C.a,C.b,C.c]; }
+
+$('stats').innerHTML = [['31.2 kWh','used in 7 days 9 hours'],['4.3 kWh','used on a typical full day'],['77 W','typical overnight load'],['3.6 kW','highest one-minute reading']]
+  .map(([b,l])=>`<div class="stat"><b>${b}</b><span>${l}</span></div>`).join('');
+
+const revealObs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); revealObs.unobserve(e.target);} }),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(el=>revealObs.observe(el));
+const tocObs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ document.querySelectorAll('#toc a').forEach(a=>a.classList.toggle('on', a.getAttribute('href')==='#'+e.target.id)); } }),{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('#week,section.ch').forEach(s=>tocObs.observe(s));
+
+{ const lo=200, hi=260, x=v=>(v-lo)/(hi-lo)*100;
+  $('vband').innerHTML = `<div class="ok" style="left:${x(207)}%;width:${x(253)-x(207)}%"></div><div class="seen" style="left:${x(229.9)}%;width:${x(244.7)-x(229.9)}%"></div>
+  <small class="top" style="left:${x(207)}%">207 V limit</small><small class="top" style="left:${x(253)}%">253 V limit</small>
+  <small class="bot" style="left:${x(229.9)}%">229.9 V</small><small class="bot" style="left:${x(244.7)}%">244.7 V</small>`; }
+
+fetch('data.json').then(r=>r.json()).then(D=>start(D)).catch(err=>{ console.error(err); const l = $('loading'); if (l) l.textContent = 'The data did not load.'; });
+
+function start(D){
+  readColours();
+  scene3d(D.slots);
+  table(D.slots);
+  const charts = [['vClock',clock],['vTree',tree],['vSwarm',swarm],['vHex',hex],['vIdx',index],['vPf',contours]];
+  if (!window.d3){ charts.forEach(([id])=>$(id).textContent='The chart library did not load.'); return; }
+  charts.forEach(([id,fn])=>{
+    const el = $(id); let drawn = false, w = 0;
+    const run = anim => { w = el.clientWidth; el.innerHTML=''; fn(el, D, anim && !reduce); };
+    const vis = new IntersectionObserver(es=>{ if(es[0].isIntersecting && !drawn){ drawn = true; run(true); vis.disconnect(); } },{threshold:.25});
+    vis.observe(el);
+    const ro = new ResizeObserver(()=>{ if (drawn && Math.abs(el.clientWidth-w) > 2) run(false); }); ro.observe(el);
+    el._redraw = () => { if (drawn) run(false); };
+  });
+  const redrawAll = () => { readColours(); charts.forEach(([id])=>$(id)._redraw()); };
+  const themeObs = new MutationObserver(redrawAll);
+  themeObs.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redrawAll);
+}
+
+function table(S){
+  let h = '<table><thead><tr><th>Day</th><th>Time</th><th>A (W)</th><th>B (W)</th><th>C (W)</th><th>Volts</th><th>PF</th><th>Peak (W)</th></tr></thead><tbody>';
+  S.forEach((r,i)=>{ if(!r) return; h += `<tr><td class="name">${DAYS[Math.floor(i/96)]}</td><td>${hhmm(i%96*15)}</td>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`; });
+  $('tbl').innerHTML = h + '</tbody></table>';
+}
+
+// Chapter 1: radial clock
+function clock(el, D, anim){
+  const W = Math.min(el.clientWidth, 560), R = W/2, r0 = R*0.30, r1 = R*0.80;
+  const n = 96, rows = d3.range(n).map(i=>({i, A:D.prof.A[i], B:D.prof.B[i], C:D.prof.C[i]}));
+  const st = d3.stack().keys(PH)(rows);
+  const y = d3.scaleRadial().domain([0, 620]).range([r0, r1]);
+  const ang = i => i/n*2*Math.PI;
+  const svg = d3.select(el).append('svg').attr('viewBox',`${-R} ${-R} ${W} ${W}`).style('max-width',W+'px').style('margin','0 auto');
+  const g = svg.append('g');
+  [100,300,600].forEach(v=>{ g.append('circle').attr('r',y(v)).attr('fill','none').attr('stroke',C.line);
+    g.append('text').attr('x',Math.sin(0.4)*y(v)+3).attr('y',-Math.cos(0.4)*y(v)-3).text(v+' W'); });
+  d3.range(0,24,3).forEach(h=>{ const a = ang(h*4) - Math.PI/2;
+    g.append('line').attr('x1',Math.cos(a)*r0).attr('y1',Math.sin(a)*r0).attr('x2',Math.cos(a)*(r1+4)).attr('y2',Math.sin(a)*(r1+4)).attr('stroke',C.line);
+    g.append('text').attr('x',Math.cos(a)*(r1+16)).attr('y',Math.sin(a)*(r1+16)+4).attr('text-anchor','middle').text(String(h).padStart(2,'0')+':00'); });
+  const area = d3.areaRadial().angle(d=>ang(d.data.i)).innerRadius(d=>y(d[0])).outerRadius(d=>y(d[1])).curve(d3.curveBasisClosed);
+  const clipId = 'clk'+Math.random().toString(36).slice(2);
+  const clip = svg.append('clipPath').attr('id',clipId).append('path');
+  const arc = d3.arc().innerRadius(0).outerRadius(R).startAngle(0);
+  const layers = g.append('g').attr('clip-path',`url(#${clipId})`);
+  st.forEach((s,k)=>layers.append('path').datum(s).attr('d',area).attr('fill',C.ph[k]).attr('stroke',C.bg).attr('stroke-width',1.5));
+  if (anim){ clip.attr('d',arc({endAngle:0.001})).transition().duration(2200).ease(d3.easeCubicInOut).attrTween('d',()=>t=>arc({endAngle:Math.max(0.001,t*2*Math.PI)})); }
+  else clip.attr('d',arc({endAngle:2*Math.PI}));
+  const small = el.clientWidth < 520;
+  if (small) d3.select(el).append('div').attr('class','key').html(PH.map((p,k)=>`<span><i style="background:${C.ph[k]}"></i>Phase ${p}</span>`).join(''));
+  if (!small) st.forEach((s,k)=>{ let best = 0; s.forEach((d,i)=>{ if (d[1]-d[0] > s[best][1]-s[best][0]) best = i; });
+    const d = s[best], a = ang(best)-Math.PI/2, rr = (y(d[0])+y(d[1]))/2, out = r1+30;
+    g.append('line').attr('x1',Math.cos(a)*rr).attr('y1',Math.sin(a)*rr).attr('x2',Math.cos(a)*(out-6)).attr('y2',Math.sin(a)*(out-6)).attr('stroke',C.ink).attr('stroke-width',1);
+    g.append('text').attr('class','lab').attr('x',Math.cos(a)*out).attr('y',Math.sin(a)*out+4).attr('text-anchor',Math.cos(a)>0.2?'start':Math.cos(a)<-0.2?'end':'middle').text('Phase '+PH[k]); });
+  g.append('text').attr('class','lab').attr('text-anchor','middle').attr('y',-2).style('font-size','20px').style('font-family','Red Hat Display').text('18:30');
+  g.append('text').attr('text-anchor','middle').attr('y',16).text('busiest slot');
+  const hand = g.append('line').attr('stroke',C.ink).attr('stroke-width',1.5).style('display','none');
+  svg.append('circle').attr('r',r1+8).attr('fill','transparent').on('pointermove',e=>{
+    const [px,py] = d3.pointer(e, g.node()); let a = Math.atan2(py,px)+Math.PI/2; if (a<0) a += 2*Math.PI;
+    const i = Math.floor(a/(2*Math.PI)*n)%n, row = rows[i], tot = row.A+row.B+row.C, aa = ang(i)-Math.PI/2;
+    hand.style('display',null).attr('x1',Math.cos(aa)*r0).attr('y1',Math.sin(aa)*r0).attr('x2',Math.cos(aa)*r1).attr('y2',Math.sin(aa)*r1);
+    showTip(e, `<b>${hhmm(i*15)}–${hhmm(i*15+15)}</b>Average ${Math.round(tot)} W<br>A ${row.A} W · B ${row.B} W · C ${row.C} W`);
+  }).on('pointerleave',()=>{ hideTip(); hand.style('display','none'); });
+}
+
+// Chapter 2: collapsible tree
+function tree(el, D, anim){
+  const W = el.clientWidth, small = W < 600, fs = small ? 12 : 14, dx = small ? 36 : 44;
+  const root = d3.hierarchy(JSON.parse(JSON.stringify(D.tree)));
+  root.sum(d=>d.value||0);
+  root.descendants().forEach((d,i)=>{ d.id = i; d._children = d.children; d.ph = d.depth===0 ? -1 : PH.indexOf(d.ancestors().find(a=>a.depth===1).data.name.slice(-1)); });
+  const rad = d3.scaleSqrt().domain([0, 31.2]).range([3, small?16:22]);
+  const kwh = v => (v >= 10 ? v.toFixed(1) : v.toFixed(2)) + ' kWh';
+  // measure labels so each column is exactly as wide as its longest label
+  const ctx = document.createElement('canvas').getContext('2d');
+  const tw = (s, w) => { ctx.font = `${w} ${fs}px 'Red Hat Text', sans-serif`; return ctx.measureText(s).width; };
+  const depthN = root.height + 1, colW = [], radMax = [];
+  for (let k=0;k<depthN;k++){ const ns = root.descendants().filter(d=>d.depth===k);
+    radMax[k] = d3.max(ns, d=>rad(d.value));
+    colW[k] = d3.max(ns, d=>rad(d.value) + 6 + Math.max(tw(d.data.name,600), tw(kwh(d.value),400))); }
+  const col = [0]; for (let k=1;k<depthN;k++) col[k] = col[k-1] + colW[k-1] + 16 + radMax[k];
+  // stretch the columns to use the full width of the page when there is room
+  const full = col[depthN-1] + colW[depthN-1] + rad(31.2) + 8, spare = Math.max(0, W - full);
+  for (let k=1;k<depthN;k++) col[k] += spare*k/(depthN-1);
+  root.children.forEach(p=>p.children.forEach(c=>c.children = null));
+  if (!small){ const ev = root.children[2].children.find(c=>c.data.name.startsWith('Evening')); ev.children = ev._children; }
+  const svg = d3.select(el).append('svg').style('font-size',fs+'px');
+  const gL = svg.append('g'), gN = svg.append('g');
+  const lay = d3.tree().nodeSize([dx, 1]).separation((a,b)=>a.parent===b.parent?1:1.2);
+  const diag = d3.linkHorizontal().x(d=>d.y).y(d=>d.x);
+  function update(src, dur){
+    lay(root);
+    let x0 = Infinity, x1 = -Infinity, deep = 0;
+    root.each(d=>{ d.y = col[d.depth]; x0 = Math.min(x0,d.x); x1 = Math.max(x1,d.x); deep = Math.max(deep, d.depth); });
+    const left = rad(31.2) + 4, need = col[deep] + colW[deep] + left + 4;
+    const vw = Math.max(W, need), H = x1 - x0 + dx*2 + rad(31.2);
+    // when a branch is wider than the page the whole tree scales to fit, so nothing is cut off
+    svg.transition().duration(dur).attr('viewBox',`${-left} ${x0-dx-rad(31.2)} ${vw} ${H}`).attr('height', H*W/vw);
+    const link = gL.selectAll('path').data(root.links(), d=>d.target.id);
+    link.enter().append('path').attr('class','link').attr('d',()=>{ const o={x:src.x0??src.x,y:src.y0??src.y}; return diag({source:o,target:o}); })
+      .attr('stroke-width',d=>Math.max(1.5, rad(d.target.value)*0.7)).attr('stroke',d=>C.ph[d.target.ph]).attr('stroke-opacity',.3)
+      .merge(link).transition().duration(dur).attr('d',diag);
+    link.exit().transition().duration(dur).attr('d',()=>{ const o={x:src.x,y:src.y}; return diag({source:o,target:o}); }).remove();
+    const node = gN.selectAll('g').data(root.descendants(), d=>d.id);
+    const ne = node.enter().append('g').attr('class','node').attr('transform',`translate(${src.y0??src.y},${src.x0??src.x})`).style('opacity',0)
+      .on('click',(e,d)=>{ if (!d._children) return; d.children = d.children ? null : d._children; update(d, 450); })
+      .on('pointermove',(e,d)=>showTip(e, `<b>${esc(d.ancestors().reverse().slice(1).map(a=>a.data.name).join(' › ')||'All energy')}</b>${kwh(d.value)} · ${Math.round(d.value/31.24*100)}% of the week`))
+      .on('pointerleave',hideTip);
+    ne.append('circle').attr('r',d=>rad(d.value)).attr('fill',d=>d.ph<0?C.ink:C.ph[d.ph]);
+    const tx = ne.append('text').attr('x',d=>d.depth===0?-rad(d.value):rad(d.value)+6).attr('y',d=>d.depth===0?-rad(d.value)-24:-3).style('font-size',fs+'px');
+    tx.append('tspan').style('font-weight',600).style('fill','var(--ink)').text(d=>d.data.name);
+    tx.append('tspan').attr('x',d=>d.depth===0?-rad(d.value):rad(d.value)+6).attr('dy','1.2em').text(d=>kwh(d.value));
+    const nm = ne.merge(node);
+    nm.transition().duration(dur).attr('transform',d=>`translate(${d.y},${d.x})`).style('opacity',1);
+    nm.select('circle').attr('stroke-dasharray',d=>d._children && !d.children ? '3 2' : null).attr('stroke',d=>d._children && !d.children ? (d.ph<0?C.ink:C.ph[d.ph]) : C.bg).attr('fill-opacity',d=>d._children && !d.children ? .5 : 1);
+    node.exit().transition().duration(dur).attr('transform',`translate(${src.y},${src.x})`).style('opacity',0).remove();
+    root.each(d=>{ d.x0 = d.x; d.y0 = d.y; });
+  }
+  update(root, anim ? 900 : 0);
+}
+
+// Chapter 3: beeswarm
+function swarm(el, D, anim){
+  const W = el.clientWidth, H = Math.max(280, Math.min(380, W*0.42)), m = {l:10,r:10,t:24,b:30};
+  const x = d3.scaleLinear().domain([0,1440]).range([m.l, W-m.r]);
+  const r = d3.scaleSqrt().domain([0, d3.max(D.ev,d=>d.kwh)]).range([2.5, W<600?14:22]);
+  const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(d3.range(0,1441,W<600?360:180)).tickFormat(v=>hhmm(v)).tickSize(0)).call(g=>g.select('.domain').attr('stroke',C.line)).call(g=>g.selectAll('text').attr('dy','1.2em'));
+  [360,720,1080].forEach(v=>svg.append('line').attr('x1',x(v)).attr('x2',x(v)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke',C.line).attr('stroke-dasharray','2 4'));
+  const cy = (H-m.b+m.t)/2;
+  const nodes = D.ev.map(d=>({...d, tod:d.s%1440, x:x(d.s%1440), y:anim ? m.t - 60 - Math.random()*200 : cy}));
+  const sim = d3.forceSimulation(nodes).force('x',d3.forceX(d=>x(d.tod)).strength(0.9)).force('y',d3.forceY(cy).strength(0.07)).force('c',d3.forceCollide(d=>r(d.kwh)+1.5).iterations(3)).stop();
+  const dots = svg.append('g').selectAll('circle').data(nodes).join('circle').attr('r',d=>r(d.kwh)).attr('fill',d=>C.ph[PH.indexOf(d.ph)]).attr('stroke',C.bg).attr('stroke-width',1.5)
+    .on('pointermove',(e,d)=>showTip(e, `<b>${DAYS[Math.floor(d.s/1440)]}, ${hhmm(d.tod)}</b>Phase ${d.ph} · ${d.dur} min · ${d.kwh.toFixed(2)} kWh<br>Peak ${d.pk.toLocaleString('en-US')} W`)).on('pointerleave',hideTip);
+  const big = nodes.slice().sort((a,b)=>b.kwh-a.kwh)[0];
+  const ann = svg.append('g').style('opacity',0);
+  const clampY = d => Math.max(m.t+r(d.kwh), Math.min(H-m.b-r(d.kwh), d.y));
+  const place = () => { dots.attr('cx',d=>d.x).attr('cy',clampY); };
+  const annotate = () => { ann.selectAll('*').remove(); const by = clampY(big);
+    ann.append('text').attr('class','lab').attr('x',big.x+r(big.kwh)+6).attr('y',m.t-8).attr('text-anchor',big.x > W*0.7 ? 'end' : 'start').text(`Largest: ${DAYS[Math.floor(big.s/1440)]}, ${big.kwh.toFixed(2)} kWh`);
+    ann.append('line').attr('x1',big.x).attr('x2',big.x).attr('y1',m.t-4).attr('y2',by-r(big.kwh)).attr('stroke',C.ink); };
+  if (anim){ sim.on('tick',place).alpha(1).alphaDecay(0.025).restart(); sim.on('end',()=>{ annotate(); ann.transition().duration(500).style('opacity',1); }); }
+  else { for (let i=0;i<300;i++) sim.tick(); place(); annotate(); ann.style('opacity',1); }
+  const counts = d3.rollup(D.ev, v=>v.length, d=>d.ph);
+  $('kSwarm').innerHTML = PH.map((p,k)=>`<span><i style="background:${C.ph[k]};border-radius:50%"></i>Phase ${p}: ${counts.get(p)||0} bursts</span>`).join('') + '<span>Circle area is energy</span>';
+}
+
+// Chapter 4: hexbin
+function hex(el, D, anim){
+  const W = el.clientWidth, H = Math.min(440, Math.max(300, W*0.72)), m = {l:52,r:10,t:10,b:30};
+  const x = d3.scaleLinear().domain([0,24]).range([m.l, W-m.r]);
+  const y = d3.scaleLog().domain([20, 4000]).range([H-m.b, m.t]).clamp(true);
+  const pts = []; D.m.t.forEach((t,i)=>{ const p = D.m.p[i]; if (p > 20) pts.push([x((t%1440)/60), y(p)]); });
+  const hb = d3.hexbin().x(d=>d[0]).y(d=>d[1]).radius(W<600?7:9).extent([[m.l,m.t],[W-m.r,H-m.b]]);
+  const bins = hb(pts);
+  const c = d3.scaleSequentialLog(d3.interpolateRgbBasis(C.seq)).domain([1, d3.max(bins,b=>b.length)]);
+  const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues(d3.range(0,25,W<600?6:3)).tickFormat(h=>String(h).padStart(2,'0')+':00').tickSize(0)).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('text').attr('dy','1.2em'));
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).tickValues([30,100,300,1000,3000]).tickFormat(v=>v>=1000?v/1000+' kW':v+' W').tickSize(0)).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('text').attr('dx','-.4em'));
+  const hp = svg.append('g').selectAll('path').data(bins).join('path').attr('d',hb.hexagon()).attr('transform',d=>`translate(${d.x},${d.y})${anim?' scale(0)':''}`).attr('fill',d=>c(d.length)).attr('stroke',C.bg).attr('stroke-width',.6)
+    .on('pointermove',(e,d)=>showTip(e, `<b>${hhmm(x.invert(d.x)*60)} · about ${Math.round(y.invert(d.y))} W</b>${d.length} minutes`)).on('pointerleave',hideTip);
+  if (anim) hp.transition().delay(d=>(d.x-m.l)/(W-m.l)*1400).duration(500).attr('transform',d=>`translate(${d.x},${d.y}) scale(1)`);
+  svg.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',y(1000)).attr('y2',y(1000)).attr('stroke',C.ink).attr('stroke-dasharray','3 3').style('pointer-events','none');
+  svg.append('text').attr('class','lab').attr('x',W-m.r).attr('y',y(1000)-6).attr('text-anchor','end').text(W<520 ? 'Bursts above 1 kW' : '1 kW: bursts above this line');
+}
+
+// Chapter 5: index chart
+function index(el, D, anim){
+  const W = el.clientWidth, H = Math.min(420, Math.max(300, W*0.45)), m = {l:48,r:W<600?72:96,t:24,b:30};
+  const t0 = new Date(2022,8,3);
+  const T = D.idx.t.map(h=>new Date(+t0 + h*3600e3));
+  const x = d3.scaleTime().domain(d3.extent(T)).range([m.l, W-m.r]);
+  const y = d3.scaleLog().domain([0.2, 5]).range([H-m.b, m.t]).clamp(true);
+  const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(d3.timeDay.every(W<600?2:1)).tickFormat(d3.timeFormat('%a %-d')).tickSize(0)).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('text').attr('dy','1.2em'));
+  const yt = [0.25,0.5,1,2,4];
+  svg.append('g').selectAll('g').data(yt).join('g').call(g=>{ g.append('line').attr('x1',m.l).attr('x2',W-m.r).attr('y1',d=>y(d)).attr('y2',d=>y(d)).attr('stroke',d=>d===1?C.ink:C.line).attr('stroke-dasharray',d=>d===1?null:'2 4');
+    g.append('text').attr('x',m.l-6).attr('y',d=>y(d)+4).attr('text-anchor','end').text(d=>d===1?'start':'×'+d); });
+  const line = d3.line().x((d,i)=>x(T[i])).y(d=>y(d)).curve(d3.curveMonotoneX);
+  const paths = PH.map((p,k)=>svg.append('path').attr('fill','none').attr('stroke',C.ph[k]).attr('stroke-width',2.5));
+  const labs = PH.map(()=>svg.append('text').attr('class','lab').attr('x',W-m.r+8));
+  const rule = svg.append('line').attr('y1',m.t).attr('y2',H-m.b).attr('stroke',C.ink);
+  const ruleT = svg.append('text').attr('class','lab').attr('y',m.t-8);
+  function setBase(k){
+    const pos = [];
+    PH.forEach((p,j)=>{ const v = D.idx[p], b = Math.max(1, v[k]); const s = v.map(z=>Math.max(0.2, z/b));
+      paths[j].attr('d',line(s)); pos.push({j, y:y(s[s.length-1]), v:s[s.length-1]}); });
+    pos.sort((a,b)=>a.y-b.y); for (let i=1;i<pos.length;i++) pos[i].y = Math.max(pos[i].y, pos[i-1].y+16);
+    pos.forEach(o=>labs[o.j].attr('y',o.y+4).text(`${PH[o.j]} ${o.v>=1?'+':'−'}${Math.round(Math.abs(o.v-1)*100)}%`));
+    const rx = x(T[k]); rule.attr('x1',rx).attr('x2',rx);
+    ruleT.attr('x',rx).attr('text-anchor', rx > W*0.6 ? 'end' : 'start').text('from '+d3.timeFormat('%a %-d, %H:00')(T[k]));
+  }
+  setBase(0);
+  if (anim) paths.forEach(p=>{ const L = p.node().getTotalLength(); p.attr('stroke-dasharray',`${L} ${L}`).attr('stroke-dashoffset',L).transition().duration(1800).ease(d3.easeCubicOut).attr('stroke-dashoffset',0).on('end',()=>p.attr('stroke-dasharray',null)); });
+  svg.append('rect').attr('x',m.l).attr('y',m.t).attr('width',W-m.l-m.r).attr('height',H-m.t-m.b).attr('fill','transparent')
+    .on('pointermove',e=>{ const t = x.invert(d3.pointer(e)[0]); const k = Math.max(0, Math.min(T.length-1, d3.bisectLeft(T, t))); paths.forEach(p=>p.interrupt().attr('stroke-dasharray',null)); setBase(k); });
+}
+
+// Chapter 6: density contours
+function contours(el, D, anim){
+  const W = el.clientWidth, H = Math.min(440, Math.max(300, W*0.72)), m = {l:44,r:12,t:20,b:34};
+  const x = d3.scaleLog().domain([20, 4000]).range([m.l, W-m.r]);
+  const y = d3.scaleLinear().domain([0, 1]).range([H-m.b, m.t]);
+  const pts = []; D.m.p.forEach((p,i)=>{ const f = D.m.pf[i]; if (p > 20 && f > 0) pts.push([x(p), y(f), p]); });
+  const cs = d3.contourDensity().x(d=>d[0]).y(d=>d[1]).size([W,H]).bandwidth(W<600?9:12).thresholds(14)(pts);
+  const c = d3.scaleSequential(d3.interpolateRgbBasis(C.seq)).domain([0, cs.length-1]);
+  const svg = d3.select(el).append('svg').attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  svg.append('g').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickValues([30,100,300,1000,3000]).tickFormat(v=>v>=1000?v/1000+' kW':v+' W').tickSize(0)).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('text').attr('dy','1.2em'));
+  svg.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(0)).call(g=>g.select('.domain').remove()).call(g=>g.selectAll('text').attr('dx','-.4em'));
+  svg.append('text').attr('x',m.l).attr('y',m.t-8).text('Power factor');
+  svg.append('text').attr('x',W-m.r).attr('y',H-4).attr('text-anchor','end').text('Total power, log scale');
+  const dotG = svg.append('g').attr('fill',C.mute).attr('opacity',anim?0:.35);
+  pts.forEach((d,i)=>{ if (i%2===0 || d[2]>500) dotG.append('circle').attr('cx',d[0]).attr('cy',d[1]).attr('r',1.1); });
+  if (anim) dotG.transition().duration(900).attr('opacity',.35);
+  const g = svg.append('g').attr('stroke',C.bg).attr('stroke-width',.8).attr('stroke-linejoin','round');
+  const ps = g.selectAll('path').data(cs).join('path').attr('d',d3.geoPath()).attr('fill',(d,i)=>c(i)).attr('opacity',anim?0:1);
+  if (anim) ps.transition().delay((d,i)=>i*110).duration(500).attr('opacity',1);
+  const note = (px, pf, text, anchor) => { svg.append('circle').attr('cx',x(px)).attr('cy',y(pf)).attr('r',3.5).attr('fill',C.ink);
+    svg.append('text').attr('class','lab').attr('x',x(px)+(anchor==='end'?-8:8)).attr('y',y(pf)-8).attr('text-anchor',anchor).text(text); };
+  note(150, 0.39, 'Everyday load: PF ≈ 0.35', 'start');
+  note(2200, 0.93, 'Above 1 kW: PF ≈ 0.93', 'end');
+}
+
+// 3D week
+function scene3d(S){
+  const host = $('scene'), labels = $('labels');
+  const NX = 96, ND = 8, DZ = 5, BW = 0.82, BD = 3.6, HS = 1/55;
+  const X0 = -NX/2, Z0 = -(ND-1)*DZ/2;
+  const on = [true,true,true];
+  let renderer, scene, camera, controls, meshes = [], hover, ray, mouse, progress = S.length, playing = false, dirty = true, t0 = 0;
+  const slotX = i => X0 + (i%96) + 0.5, slotZ = i => Z0 + Math.floor(i/96)*DZ;
+  const stip = document.createElement('div'); stip.style.cssText = 'position:absolute;pointer-events:none;background:rgba(0,0,0,.92);border:1px solid #1f3a2a;border-radius:8px;padding:9px 12px;font-size:13px;line-height:1.45;min-width:190px;display:none'; host.appendChild(stip);
+  function layout(){
+    const mt = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3();
+    S.forEach((r,i)=>{ let base = 0;
+      for (let k=0;k<3;k++){ let v = r ? r[k] : 0, grow = 1;
+        if (i >= progress) grow = 0; else if (i > progress-24) grow = (progress-i)/24;
+        if (!on[k]) v = 0;
+        let h, yy; if (v >= 0){ h = v*HS*grow; yy = base + h/2; base += h; } else { h = -v*HS*grow; yy = -h/2; }
+        p.set(slotX(i), yy, slotZ(i)); if (h < 0.001) s.set(0,0,0); else s.set(BW, h, BD);
+        mt.compose(p, q, s); meshes[k].setMatrixAt(i, mt); } });
+    meshes.forEach(me=>me.instanceMatrix.needsUpdate = true); dirty = true;
+  }
+  if (!window.THREE){ $('loading').textContent = 'The 3D library did not load. The story below still works.'; return; }
+  $('loading').remove();
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(2, devicePixelRatio||1));
+  host.prepend(renderer.domElement);
+  scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000); scene.fog = new THREE.Fog(0x000000, 300, 900);
+  camera = new THREE.PerspectiveCamera(38, 1.6, 0.5, 1000);
+  controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 25; controls.maxDistance = 520;
+  controls.addEventListener('change', ()=>dirty = true);
+  const view = k => { if (k==='top'){ camera.position.set(0,120,8); controls.target.set(0,0,0); } else { const a = camera.aspect, m = a < 1 ? 1.3/Math.max(a,.45) : a < 1.4 ? 1.35 : 1; const tx = a < 1 ? -10 : 2; camera.position.set(tx-26*m, 5+59*m, 9+95*m); controls.target.set(tx,5,9); } controls.update(); dirty = true; };
+  view('all');
+  scene.add(new THREE.HemisphereLight(0xeafff2, 0x08140c, 0.8));
+  const key = new THREE.DirectionalLight(0xffffff, 0.7); key.position.set(-40,80,60); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x3ccf7c, 0.35); rim.position.set(50,30,-60); scene.add(rim);
+  const floorMat = new THREE.MeshBasicMaterial({color:0x0b1f13, transparent:true, opacity:0.75, side:THREE.DoubleSide, depthWrite:false});
+  for (let d=0; d<ND; d++){ const t = new THREE.Mesh(new THREE.PlaneGeometry(NX, BD+0.6), floorMat); t.rotation.x = -Math.PI/2; t.position.set(0,0,Z0+d*DZ); scene.add(t); }
+  const gl = new THREE.LineBasicMaterial({color:0x17331f});
+  for (let h=0; h<=24; h+=3){ const x = X0+h*4; scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x,0.02,Z0-BD/2-1), new THREE.Vector3(x,0.02,Z0+(ND-1)*DZ+BD/2+1)]), gl)); }
+  const nd = new THREE.Mesh(new THREE.PlaneGeometry(60, BD), new THREE.MeshBasicMaterial({color:0x14281b})); nd.rotation.x = -Math.PI/2; nd.position.set(X0+30,0.03,Z0); scene.add(nd);
+  const geo = new THREE.BoxGeometry(1,1,1);
+  [0x0b5e31, 0x35c474, 0xc8f5d6].forEach(c=>{ const me = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({color:c}), S.length); me.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(me); meshes.push(me); });
+  hover = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:0xffffff, wireframe:true})); hover.visible = false; scene.add(hover);
+  ray = new THREE.Raycaster(); mouse = new THREE.Vector2();
+  layout();
+  const lab = [];
+  const narrow = host.clientWidth < 560;
+  DAYS.forEach((d,i)=>{ if (!narrow || i%2===0) lab.push({t:narrow?d.slice(4):d, cls:'day', p:new THREE.Vector3(X0-1.5,0,Z0+i*DZ)}); });
+  for (let h=0; h<24; h+=narrow?6:3) lab.push({t:String(h).padStart(2,'0')+':00', cls:'', p:new THREE.Vector3(X0+h*4,0,Z0+(ND-1)*DZ+BD/2+2.5)});
+  lab.push({t:'No data', cls:'', p:new THREE.Vector3(X0+30,0.2,Z0)});
+  labels.innerHTML = lab.map(l=>`<span class="${l.cls}">${esc(l.t)}</span>`).join('');
+  const els = [...labels.children], v3 = new THREE.Vector3();
+  const place = () => { const w = host.clientWidth, h = host.clientHeight; lab.forEach((l,i)=>{ v3.copy(l.p).project(camera); const e = els[i]; e.style.display = v3.z>1?'none':''; e.style.left = ((v3.x+1)/2*w)+'px'; e.style.top = ((1-v3.y)/2*h)+'px'; }); };
+  let fitCls = -1;
+  const fit = () => { const w = host.clientWidth, h = host.clientHeight; renderer.setSize(w,h,false); camera.aspect = w/h; camera.updateProjectionMatrix(); const cls = w/h < 1 ? 2 : w/h < 1.4 ? 1 : 0; if (cls !== fitCls){ fitCls = cls; view('all'); } dirty = true; };
+  const sceneObs = new ResizeObserver(fit); sceneObs.observe(host);
+  renderer.domElement.addEventListener('pointermove', e=>{
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObjects(meshes.filter((m,k)=>on[k])).find(h=>S[h.instanceId] && h.instanceId < progress);
+    if (!hit){ stip.style.display='none'; hover.visible=false; dirty=true; return; }
+    const i = hit.instanceId, d = S[i], tot = (on[0]?d[0]:0)+(on[1]?d[1]:0)+(on[2]?Math.max(0,d[2]):0), hh = Math.max(0.3,tot*HS);
+    hover.visible = true; hover.scale.set(BW+0.25, hh+0.25, BD+0.25); hover.position.set(slotX(i), hh/2, slotZ(i));
+    stip.innerHTML = `<b>${DAYS[Math.floor(i/96)]}, ${hhmm(i%96*15)}–${hhmm(i%96*15+15)}</b><br>` + PH.map((n,k)=>`<span style="color:${['#2a9a5a','#35c474','#c8f5d6'][k]}">■</span> Phase ${n}: ${d[k]} W`).join('<br>') + `<br>Highest minute: ${d[5]} W<br>Voltage ${d[3]} V · PF ${d[4]}`;
+    stip.style.display = 'block'; const x = e.clientX-r.left, y = e.clientY-r.top;
+    stip.style.left = Math.min(x+16, r.width-stip.offsetWidth-8)+'px'; stip.style.top = Math.max(8, Math.min(y-20, r.height-stip.offsetHeight-8))+'px'; dirty = true; });
+  renderer.domElement.addEventListener('pointerleave', ()=>{ stip.style.display='none'; hover.visible=false; dirty=true; });
+  function loop(t){
+    if (playing){ if (!t0) t0 = t; progress = Math.min(S.length+24, (t-t0)/9000*(S.length+24));
+      const i = Math.min(S.length-1, Math.floor(progress)); $('replayInfo').textContent = `${DAYS[Math.floor(i/96)]}, ${hhmm(i%96*15)}`; layout();
+      if (progress >= S.length+24){ playing = false; progress = S.length; $('replay').textContent = 'Replay the week'; $('replayInfo').textContent=''; } }
+    controls.update(); if (dirty){ renderer.render(scene, camera); place(); dirty = false; }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click', ()=>{ const k = +b.dataset.p; on[k] = !on[k]; b.setAttribute('aria-pressed', on[k]); meshes[k].visible = on[k]; layout(); }));
+  $('vTop').addEventListener('click', ()=>view('top'));
+  $('vAll').addEventListener('click', ()=>view('all'));
+  $('replay').addEventListener('click', ()=>{
+    if (playing){ playing = false; progress = S.length; layout(); $('replay').textContent = 'Replay the week'; $('replayInfo').textContent=''; return; }
+    if (reduce){ progress = S.length; layout(); return; }
+    playing = true; t0 = 0; progress = 0; $('replay').textContent = 'Stop'; });
+}
+}
+</script>
+</body>
+</html>
