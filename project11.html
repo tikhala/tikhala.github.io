@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malawi's grid and pipeline · Tikhala Katemecha</title>
+  <meta name="description" content="Two maps of Malawi&#x27;s electricity system: the transmission network and substations mapped on OpenStreetMap, and the 1,915 MW generation pipeline tracked by Global Energy Monitor, by technology and by how far each project has got.">
+  <meta property="og:title" content="Malawi's grid and pipeline · Tikhala Katemecha">
+  <meta property="og:description" content="Two maps of Malawi&#x27;s electricity system: the transmission network and substations mapped on OpenStreetMap, and the 1,915 MW generation pipeline tracked by Global Energy Monitor, by technology and by how far each project has got.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <script>/* if a photo is missing, try the other usual names and formats */
+  window.TKimg=function(i){var a=(i.getAttribute('data-alts')||'').split(','),n=+(i.getAttribute('data-n')||0);if(n<a.length){i.setAttribute('data-n',n+1);i.src=a[n];}};</script>
+</head>
+<body class="">
+<div class="veil" aria-hidden="true"><svg class="waves" data-mode="mesh" data-lines="18" data-opacity="0.95" data-amp="0.16"></svg></div>
+<aside class="side">
+  <div class="side-head">
+    <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+    <span class="sub">Isaac Katemecha</span>
+  </div>
+  <div class="side-photo"><img class="" src="images/photo-side-1400.jpg" data-alts="images/photo-side.jpg,images/photo-side-1400.webp,images/photo-side-800.webp,images/photo-side.webp,images/photo-side.jpeg,images/photo-side.png,images/photo-side.JPG,images/photo-side.PNG,images/Photo-side.jpg" onerror="TKimg(this)" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high"></div>
+  <div class="side-foot">
+    <p class="tagline">Engineering the energy transition through data.</p>
+    <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html" aria-current="page">Energy work</a><a href="more.html">More work</a><a href="#connect">Get in touch</a></nav>
+
+  <a class="back" href="energy.html">&larr; Energy work</a>
+  <article class="article prose">
+    <p class="eyebrow">Energy work &middot; Power systems and planning</p>
+    <h1 class="page-title">Malawi's Power Grid, and What Is Actually Being Built</h1>
+
+    <p class="qbox">Malawi has close to 2 GW of new power plants on the drawing board. How much of it is really being built, and where would it connect to the grid?</p>
+    <p>I studied engineering in Malawi, at MUBAS, so this grid is the one I learned on. It is long and thin like the country, running about 900 km from Chitipa in the north to Nsanje in the south, and most of its power comes from a chain of hydro plants on the Shire River. This page puts two open datasets on the same map: the transmission network compiled by the World Bank from an ESCOM system map, the substations that volunteers have traced on OpenStreetMap, and the pipeline of planned and new power plants tracked by Global Energy Monitor.</p>
+    <ul class="toolbelt"><li>Python</li><li>D3.js</li><li>Shapefile / GIS</li><li>OpenStreetMap</li><li>Global Energy Monitor</li></ul>
+    <img class="hero-img" src="project11images/malawi-hero.jpg" alt="Transmission line in Malawi">
+
+    <div class="facts">
+      <div><b>2,546 km</b><span>of transmission line mapped</span></div>
+      <div><b>54%</b><span>of it at 132 kV or above</span></div>
+      <div><b>1,915 MW</b><span>of new plants in the pipeline</span></div>
+      <div><b>70 MW</b><span>actually under construction</span></div>
+    </div>
+
+    <h2>Malawi's power network</h2>
+    <p>OpenStreetMap contributors have mapped 2,546 km of transmission line inside Malawi. Of that, 1,377 km, or 54%, runs at 132 kV or above, including 236 km at 400 kV. They have also mapped 52 substations. Only two of them are at 220 kV or above: Phombeya in the south and Nkhoma near Lilongwe.</p>
+    <p>The lines on the map come from a different source: the World Bank's 2009 network for the Africa Infrastructure Country Diagnostic, drawn from an ESCOM power system map. It shows the shape of the grid clearly. A 132 kV backbone runs from the Shire hydro plants at Nkula, Tedzani and Kapichira up the lakeshore to Salima, Nkhotakota and Chintheche, and 66 kV and 33 kV lines carry power out to the north and the districts. Its two dashed lines were planned in 2009: Lilongwe to Mchinji, and the Phombeya to Matambo interconnector with Mozambique. Hover any line or substation for its details.</p>
+    <figure class="mviz" id="mGrid" aria-label="Map of Malawi's transmission lines and substations by voltage"></figure>
+    <p>Two things are worth knowing before reading too much into the blank areas. First, this is crowd-mapped data, so an empty patch can mean there is no line or that nobody has traced it yet. High-voltage lines are mapped far better than medium-voltage ones, so treat every figure as a lower bound. Second, published estimates of grid length routinely differ several-fold. OpenStreetMap, Open Infrastructure Map, the ESMAP 2017 Africa grid map and gridfinder's modelled network all cover different voltages and years, so their figures should never be quoted side by side.</p>
+
+    <h2>What is being built</h2>
+    <p>Global Energy Monitor tracks 1,915 MW of new capacity in Malawi that is announced, in pre-construction or under construction. That is a lot for a country whose whole grid peaks at a few hundred megawatts. The three largest projects are the Mpatamanga Gorge hydro plant on the Shire (359 MW), the Kamwamba coal plant (300 MW) and the Fufu hydro plant in the north (261 MW). Pick a stage to filter the map.</p>
+    <figure class="mviz" id="mPipe" aria-label="Map of Malawi's generation pipeline by technology and stage"></figure>
+    <p>A pipeline is not a plan. Capacity under construction is close to certain, pre-construction is a reasonable bet, and announced capacity is only an intention. So the useful question is not how big the pipeline is, but how much of it has reached construction. In Malawi the answer is <strong>70 MW, under 4%</strong>, and all of it is solar. The large hydro and coal projects that make up most of the total are still waiting on finance and approvals.</p>
+    <p>The map also shows where the new plants would connect. Mpatamanga, Kholombidzo and Kamwamba all sit in the south near Phombeya, where the 400 kV line arrives, while Fufu, Songwe, Rukuru and the Mzimba wind project are in the north, where the network is thinnest. New northern generation would need new transmission to reach the load centres in Lilongwe and Blantyre.</p>
+
+    <h2>Technical implementation</h2>
+    <p>The line routes come from the World Bank AICD shapefile: 28 polylines with voltage, end points and status, which I read in Python and converted to GeoJSON-style coordinates, measuring each length along the great circle (about 2,060 km in all). The substation points and the length-by-voltage figures come from OpenStreetMap power features (October 2026), cleaned to transmission lines only. Because the two sources differ in date, method and voltage coverage, the page keeps their numbers apart and never adds or compares them. The pipeline comes from Global Energy Monitor's Global Integrated Power Tracker, with operating, cancelled, shelved and retired units left out, and units at the same site and stage merged into one project.</p>
+    <p>Both maps are drawn in D3.js in an Equal Earth projection, on Natural Earth country and lake outlines. Circle area is scaled to capacity, so a 300 MW plant reads as six times a 50 MW one, not 36 times.</p>
+
+    <h2>Skills demonstrated</h2>
+    <ul>
+      <li><strong>Power systems geography:</strong> reading a transmission network by voltage class and relating new generation to where it would connect.</li>
+      <li><strong>Energy planning analysis:</strong> separating a project pipeline by stage, and stating what each stage means for delivery.</li>
+      <li><strong>Open data judgement:</strong> working with crowd-mapped and tracker data, and stating their coverage limits.</li>
+      <li><strong>Geospatial visualization:</strong> interactive D3.js maps with filtering, tooltips and companion charts.</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>The drawn routes date from 2009 and are approximate links between towns, not surveyed paths, so lines built since then are missing.</li>
+      <li>OpenStreetMap coverage is uneven, so its line lengths are a lower bound.</li>
+      <li>Voltage is missing for most substations, so the lightest substation class mixes small sites with unrecorded ones.</li>
+      <li>The pipeline shows capacity as announced. Dates and sizes often change before construction.</li>
+    </ul>
+
+    <p class="source"><strong>Data sources.</strong> Line routes: The World Bank, Africa Infrastructure Country Diagnostic, Malawi Electricity Transmission Network (2009), from an ESCOM power system map. Substations and line lengths: &copy; OpenStreetMap contributors, ODbL 1.0, extract of October 2026. Pipeline: Global Energy Monitor, Global Integrated Power Tracker, August 2026. Country and lake outlines: Natural Earth.</p>
+    <div class="article-nav">
+      <a class="btn" href="energy.html">&larr; Back to Energy work</a>
+      <a class="btn solid" href="project10.html">Next: where China&rsquo;s solar panels go <span class="arr">&rarr;</span></a>
+    </div>
+  </article>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+  </div>
+
+<footer class="bigfoot light">
+  <svg class="waves" data-mode="mesh" data-lines="16" data-opacity="0.75" data-amp="0.12" aria-hidden="true"></svg>
+  <div class="wrap">
+    
+    <div class="name-row">
+      
+      <span class="atname" tabindex="0" aria-label="Tikhala. Hover the a between h and l, or focus here, to reveal LinkedIn, Behance and email">Tikh<span class="swap"><span class="ch">a</span><span class="at" aria-hidden="true">@</span></span>la
+        <span class="at-hint" aria-hidden="true">Hover the &ldquo;a&rdquo; between h and l. Trust me.</span>
+        <ul class="at-pop">
+          <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><b><i class="fa-brands fa-linkedin"></i>LinkedIn</b><span>in/tikhalakatemecha</span></a></li>
+          <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><b><i class="fa-brands fa-behance"></i>Behance</b><span>behance.net/tikhala</span></a></li>
+          <li><a href="mailto:tikhalakatemecha@gmail.com"><b><i class="fa-solid fa-envelope"></i>Email</b><span>tikhalakatemecha@gmail.com</span></a></li>
+        </ul></span>
+    </div>
+    <div class="foot-row">
+      <p>Designed and built by Tikhala<br>Powered by D3.js &middot; &copy; 2026</p>
+      <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+<script src="assets/tk/malawi.js"></script>
+</body>
+</html>
