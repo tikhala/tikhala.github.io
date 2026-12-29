@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Best region to own an EV · Tikhala Katemecha</title>
+  <meta name="description" content="A data story on global battery electric vehicle markets: adoption, why people buy, and how charging networks and electricity prices compare across four regions.">
+  <meta property="og:title" content="Best region to own an EV · Tikhala Katemecha">
+  <meta property="og:description" content="A data story on global battery electric vehicle markets: adoption, why people buy, and how charging networks and electricity prices compare across four regions.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <script>/* if a photo is missing, try the other usual names and formats */
+  window.TKimg=function(i){var a=(i.getAttribute('data-alts')||'').split(','),n=+(i.getAttribute('data-n')||0);if(n<a.length){i.setAttribute('data-n',n+1);i.src=a[n];}};</script>
+</head>
+<body class="">
+<div class="veil" aria-hidden="true"><svg class="waves" data-mode="mesh" data-lines="18" data-opacity="0.95" data-amp="0.16"></svg></div>
+<aside class="side">
+  <div class="side-head">
+    <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+    <span class="sub">Isaac Katemecha</span>
+  </div>
+  <div class="side-photo"><img class="" src="images/photo-side-1400.jpg" data-alts="images/photo-side.jpg,images/photo-side-1400.webp,images/photo-side-800.webp,images/photo-side.webp,images/photo-side.jpeg,images/photo-side.png,images/photo-side.JPG,images/photo-side.PNG,images/Photo-side.jpg" onerror="TKimg(this)" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high"></div>
+  <div class="side-foot">
+    <p class="tagline">Engineering the energy transition through data.</p>
+    <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html" aria-current="page">Energy work</a><a href="more.html">More work</a><a href="#connect">Get in touch</a></nav>
+
+  <a class="back" href="energy.html">&larr; Energy work</a>
+  <article class="article prose">
+    <p class="eyebrow">Energy work &middot; EV markets and charging</p>
+    <h1 class="page-title">Where Is the Best Region to Own a Battery Electric Vehicle?</h1>
+
+    <p class="qbox">Is the promise of EV fuel savings equal across the globe? Short answer: no.</p>
+    <p>This was one of the assignments in Information Design: Data Storytelling at the MUBAS Engineering Design Studio. The task was to find where in the world it makes the most sense to own a battery electric vehicle (BEV), using three datasets that map market adoption, buyer motivation, and charging infrastructure with electricity prices.</p>
+    <ul class="toolbelt"><li>Excel</li><li>Adobe Illustrator</li><li>D3.js</li></ul>
+    <img class="hero-img" src="project8images/ev.png" alt="A battery electric vehicle with its battery pack and drivetrain shown inside the body">
+
+    <div class="facts">
+      <div><b>64.5%</b><span>BEV share of the EV market, 2025 to 2026</span></div>
+      <div><b>78.5%</b><span>of surveyed buyers cite fuel cost savings</span></div>
+      <div><b>$0.22/kWh</b><span>Asia-Pacific charging cost, the lowest</span></div>
+      <div><b>492,000</b><span>public chargers in Asia-Pacific</span></div>
+    </div>
+
+    <h2>The data</h2>
+    <p>Three tables, analysed in Excel: the market split between battery, plug-in hybrid and fuel cell vehicles; a survey of the reasons buyers give for choosing an EV; and, for four regions, the number of standard and fast public chargers next to the average cost of electricity in US dollars per kWh.</p>
+
+    <h2>A. Battery EVs dominate the market</h2>
+    <p>Battery electric vehicles hold <strong>64.5%</strong> of the market, up 18.4% year on year. Plug-in hybrids take 28.7% and fuel cell vehicles 6.7%.</p>
+    <figure class="evviz" id="evDonut" aria-label="Donut chart of EV market share: battery electric 64.5%, plug-in hybrid 28.7%, fuel cell 6.7%"></figure>
+
+    <h2>B. Fuel savings is the number one reason to buy</h2>
+    <p>Asked why they chose an EV, <strong>78.5%</strong> of surveyed users named fuel cost savings, ahead of environmental concerns (64.1%) and government tax rebates (42.1%). So the price of a kilowatt-hour decides how much an EV is really worth to its owner.</p>
+    <figure class="evviz" id="evDrivers" aria-label="Bar chart of the reasons buyers give for choosing an EV"></figure>
+
+    <h2>C. Charging networks against the cost of electricity</h2>
+    <p>The top half counts public chargers in each region, split into standard and fast. The bottom half hangs the average charging cost below it, so the best region has a tall bar above and a short one below. Hover a region to compare.</p>
+    <figure class="evviz" id="evRegions" aria-label="Chargers per region above, average electricity cost per region below"></figure>
+
+    <h2>Findings</h2>
+    <ul>
+      <li><strong>Asia-Pacific takes the crown:</strong> the sweet spot of affordability and infrastructure. Drivers pay $0.22/kWh, 35.3% less than North America and 46.3% less than Europe, backed by more than 492,000 public chargers.</li>
+      <li><strong>Europe hits cost friction:</strong> a strong network of 313,500 chargers, but the highest energy price at $0.41/kWh, which eats into fuel savings, the main reason people buy an EV.</li>
+      <li><strong>Latin America faces a scaling bottleneck:</strong> energy stays affordable at $0.29/kWh, but with only 24,700 chargers in total, range anxiety stays high.</li>
+    </ul>
+
+    <h2>The dashboard</h2>
+    <p>The original one-page dashboard, designed in Adobe Illustrator. The charts above rebuild it for the web.</p>
+    <figure><a href="project8images/ev-dashboard.jpg" target="_blank" rel="noopener" class="plain"><img src="project8images/ev-dashboard.jpg" alt="The full EV dashboard: market breakdown donut, purchasing drivers bar chart, and chargers against electricity cost by region" loading="lazy"></a>
+      <figcaption>Click to open it full size.</figcaption></figure>
+
+    <h2>Technical implementation</h2>
+    <p>The three tables were cleaned, joined by region and summarised in Excel, which also produced the shares, the regional totals and the price gaps between regions. The dashboard was laid out and drawn in Adobe Illustrator. For this page, every chart was rebuilt in D3.js in the dashboard's own colours, so it resizes with the screen and answers on hover.</p>
+
+    <h2>Skills demonstrated</h2>
+    <ul>
+      <li><strong>Information design:</strong> one clear question, three charts that build the answer, and a layout that leads the eye from the market to the motive to the map of costs.</li>
+      <li><strong>Data analysis in Excel:</strong> combining multi-table data by region and turning raw counts into shares, totals and comparisons.</li>
+      <li><strong>Energy market thinking:</strong> connecting electricity tariffs and charging infrastructure to what EV ownership is worth to a driver.</li>
+      <li><strong>Visual storytelling:</strong> a print dashboard in Illustrator and a responsive, interactive version in D3.js.</li>
+    </ul>
+
+    <h2>What's next</h2>
+    <ul>
+      <li><strong>Country level:</strong> regions hide big differences, so a country view would show where inside each region an EV pays off.</li>
+      <li><strong>Chargers per car:</strong> dividing chargers by the number of EVs on the road would show how crowded each network really is.</li>
+      <li><strong>Cost of ownership:</strong> adding fuel prices and typical driving distances would turn the price per kWh into savings per year.</li>
+    </ul>
+    <div class="article-nav">
+      <a class="btn" href="energy.html">&larr; Back to Energy work</a>
+      <a class="btn solid" href="project7.html">Next: Proof of Green <span class="arr">&rarr;</span></a>
+    </div>
+  </article>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+  </div>
+
+<footer class="bigfoot light">
+  <svg class="waves" data-mode="mesh" data-lines="16" data-opacity="0.75" data-amp="0.12" aria-hidden="true"></svg>
+  <div class="wrap">
+    
+    <div class="name-row">
+      
+      <span class="atname" tabindex="0" aria-label="Tikhala. Hover the a between h and l, or focus here, to reveal LinkedIn, Behance and email">Tikh<span class="swap"><span class="ch">a</span><span class="at" aria-hidden="true">@</span></span>la
+        <span class="at-hint" aria-hidden="true">Hover the &ldquo;a&rdquo; between h and l. Trust me.</span>
+        <ul class="at-pop">
+          <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><b><i class="fa-brands fa-linkedin"></i>LinkedIn</b><span>in/tikhalakatemecha</span></a></li>
+          <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><b><i class="fa-brands fa-behance"></i>Behance</b><span>behance.net/tikhala</span></a></li>
+          <li><a href="mailto:tikhalakatemecha@gmail.com"><b><i class="fa-solid fa-envelope"></i>Email</b><span>tikhalakatemecha@gmail.com</span></a></li>
+        </ul></span>
+    </div>
+    <div class="foot-row">
+      <p>Designed and built by Tikhala<br>Powered by D3.js &middot; &copy; 2026</p>
+      <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+<script src="assets/tk/ev.js"></script>
+</body>
+</html>
