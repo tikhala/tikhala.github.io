@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tual 20 kV microgrid study · Tikhala Katemecha</title>
+  <meta name="description" content="A DIgSILENT PowerFactory model of the isolated 20 kV diesel microgrid of Tual, Indonesia: built within a 50-bus licence, validated against field measurements, run for a month of hourly load, and projected to 2023.">
+  <meta property="og:title" content="Tual 20 kV microgrid study · Tikhala Katemecha">
+  <meta property="og:description" content="A DIgSILENT PowerFactory model of the isolated 20 kV diesel microgrid of Tual, Indonesia: built within a 50-bus licence, validated against field measurements, run for a month of hourly load, and projected to 2023.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <script>/* if a photo is missing, try the other usual names and formats */
+  window.TKimg=function(i){var a=(i.getAttribute('data-alts')||'').split(','),n=+(i.getAttribute('data-n')||0);if(n<a.length){i.setAttribute('data-n',n+1);i.src=a[n];}};</script>
+</head>
+<body class="">
+<div class="veil" aria-hidden="true"><svg class="waves" data-mode="mesh" data-lines="18" data-opacity="0.95" data-amp="0.16"></svg></div>
+<aside class="side">
+  <div class="side-head">
+    <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+    <span class="sub">Isaac Katemecha</span>
+  </div>
+  <div class="side-photo"><img class="" src="images/photo-side-1400.jpg" data-alts="images/photo-side.jpg,images/photo-side-1400.webp,images/photo-side-800.webp,images/photo-side.webp,images/photo-side.jpeg,images/photo-side.png,images/photo-side.JPG,images/photo-side.PNG,images/Photo-side.jpg" onerror="TKimg(this)" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high"></div>
+  <div class="side-foot">
+    <p class="tagline">Engineering the energy transition through data.</p>
+    <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html" aria-current="page">Energy work</a><a href="more.html">More work</a><a href="#connect">Get in touch</a></nav>
+
+  <a class="back" href="energy.html">&larr; Energy work</a>
+  <article class="article prose">
+    <p class="eyebrow">Energy work &middot; Power systems and microgrids</p>
+    <h1 class="page-title">Modelling, Validating and Stress-Testing the Tual 20 kV Isolated Diesel Microgrid in PowerFactory</h1>
+
+    <p class="qbox">An island grid with no interconnection, nine diesel sets running and the load growing every year. Can it carry the 2023 peak without new lines, and what fails first?</p>
+    <p>Tual and the Kei Kecil islands in Maluku, Indonesia, run on an isolated 20 kV system. Three diesel plants feed one busbar, and five overhead feeders carry the power to about 214 distribution transformers. As an individual assignment for the Power Systems and Microgrid Laboratory course (EL6074) in my MSc at Institut Teknologi Bandung, I built the network in DIgSILENT PowerFactory 2024, validated it against field measurements, simulated a full month of hourly operation, and tested it against the 2023 load forecast.</p>
+    <ul class="toolbelt"><li>DIgSILENT PowerFactory 2024</li><li>Quasi-dynamic simulation</li><li>IEC 60909 short circuit</li><li>Excel</li><li>D3.js</li></ul>
+    <img class="hero-img" src="project9images/tual-hero.jpg" alt="The Tual 20 kV system in PowerFactory">
+
+    <div class="facts">
+      <div><b>37 of 50</b><span>buses used, from 250+ real nodes</span></div>
+      <div><b>&plusmn;1.2%</b><span>worst LV voltage error after validation</span></div>
+      <div><b>136 MWh</b><span>losses in June 2019, 3.4% of energy</span></div>
+      <div><b>2.21 kA</b><span>2023 fault level against 12.5 kA breakers</span></div>
+    </div>
+
+    <h2>The system</h2>
+    <p>Generation comes from PLTD Langgur, run by PLN, and from two rental fleets, Sewatama and Aggreko. The fleet has 19.9 MW installed, but after derating only <strong>12.7 MW</strong> can actually be delivered. One unit is out on a fault, and on a normal evening nine sets run. Each bar below is one generating unit: the full bar is its nameplate rating, and the solid part is what it can deliver today.</p>
+    <figure class="tviz" id="tFleet" aria-label="Installed and available capacity of the 17 diesel units"></figure>
+    <figure class="shot"><img src="project9images/ImageGenerators.png" alt="Generation page of the single line diagram in PowerFactory" loading="lazy"><figcaption>The generation page in PowerFactory: three plants and their step-up transformers on the 20 kV busbar.</figcaption></figure>
+
+    <h2>A month of load, hour by hour</h2>
+    <p>The plant's June 2019 log records every hour of generation and the current on each feeder. I cleaned it before using it. A Danar column had been copied into Debut on two days, blank and out-of-range readings were replaced with the same hour on neighbouring days, and a real five-hour outage on 22 June was kept. Each square is one hour, and darker means more load.</p>
+    <figure class="tviz" id="tHeat" aria-label="Heatmap of total generation for every hour of June 2019"></figure>
+    <p>Every evening has the same shape: the load climbs from 18:00 and peaks between 19:00 and 22:00. The month's highest hour is <strong>9.05 MW on 1 June at 22:00</strong>. The white gap on 22 June is the outage.</p>
+    <p>Split by feeder, Ekspress carries almost half the system on its own. The band shows the lowest and highest current at each hour across the month, and the line is the average.</p>
+    <figure class="tviz" id="tFeeders" aria-label="Typical day of current on each of the five feeders"></figure>
+    <p>Sorting all 720 hours from highest to lowest gives the load duration curve. Set against the 12.7 MW the fleet can deliver, it shows how much headroom there was in 2019, and how much of it the forecast eats.</p>
+    <figure class="tviz" id="tLdc" aria-label="Load duration curve of June 2019 against available capacity"></figure>
+
+    <h2>Fitting 250 nodes into a 50-bus licence</h2>
+    <p>The real network has more than 250 medium and low voltage nodes, five times the 50-bus limit of the student licence. I kept the generation, the busbar and the Ekspress trunk in full detail and reduced every other feeder and branch to one equivalent line, one bundled transformer and one load.</p>
+    <p>For a feeder with its load spread evenly along it, putting the whole load at <strong>half the length</strong> gives exactly the same voltage drop at the end. It does not give the same losses, though: those match at a third of the length. Move along the feeder below to compare the two.</p>
+    <figure class="tviz" id="tLump" aria-label="Voltage drop along a uniformly loaded feeder compared with the lumped equivalent"></figure>
+    <p>That trade-off was deliberate. Voltage is what the validation checks, so the model keeps the voltage exact and reports the losses on lumped feeders as up to 1.5 times too high. Transformers on each section were bundled into parallel 200 kVA units, which keeps both the installed capacity and the series voltage drop.</p>
+    <figure class="tviz" id="tLumpTable" aria-label="Lumped sections: installed capacity and load of each"></figure>
+    <figure class="shot"><img src="project9images/ImageMainBranches.png" alt="Main branches page of the PowerFactory model" loading="lazy"><figcaption>Main branches: the detailed Ekspress trunk and the four lumped feeders.</figcaption></figure>
+
+    <h2>Modelling the components</h2>
+    <ul>
+      <li><strong>Generators:</strong> each plant is one synchronous machine element with parallel units of a common type, for example 4 &times; CAT3516, 1.55 MVA, 0.4 kV, salient pole. It has typical reactances (x<sub>d</sub> 2.5, x<sub>d</sub>&prime; 0.25, x<sub>d</sub>&Prime; 0.15 p.u.), reactive limits from the Indonesian grid code, and PLTD Langgur set as the reference machine.</li>
+      <li><strong>Transformers:</strong> 2 MVA, 20/0.4 kV, 6% step-up units, one per machine. Distribution transformers follow SPLN data (4%, Dyn5) with an off-load tap changer of &plusmn;2 &times; 2.5% on the HV side.</li>
+      <li><strong>Lines:</strong> PowerFactory's library has no SPLN conductors, so I built AAAC 70 and AAAC 150 line types from the SPLN impedance and ampacity tables (255 A and 425 A).</li>
+      <li><strong>Loads and feeders:</strong> constant P and Q loads at a power factor of 0.85, under five feeder objects that scale every load to the measured feeder current.</li>
+    </ul>
+    <div class="shots3">
+      <figure class="shot"><img src="project9images/GenOperationLimits.png" alt="Generator operational limits and capability curve" loading="lazy"><figcaption>Generator limits and capability curve.</figcaption></figure>
+      <figure class="shot"><img src="project9images/TransTypeTapInfo.png" alt="Transformer type tap changer settings" loading="lazy"><figcaption>Off-load tap changer in the transformer type.</figcaption></figure>
+      <figure class="shot"><img src="project9images/LineGenInfo.png" alt="Line element Line_1Ekspress basic data" loading="lazy"><figcaption>Line_1Ekspress with its AAAC 150 type.</figcaption></figure>
+    </div>
+
+    <h2>Validation: does the model behave like the real grid?</h2>
+    <p>I checked the model against the evening of 3 June 2019 at 19:00, when field teams measured the transformer voltages. With the generators set to their logged output and every feeder scaled to its measured current, the feeder currents matched within 0.6%. The first run, with every tap at neutral, gave LV voltages 1 to 3.5% too high. That showed the real transformers were not at neutral. After setting each tap by whole steps, all ten measured voltages came within &plusmn;1.2%, inside the &plusmn;2% tolerance.</p>
+    <figure class="tviz" id="tValid" aria-label="Measured against simulated LV voltages at ten transformers"></figure>
+    <figure class="shot"><img src="project9images/LFResultsMainBranches.png" alt="Load flow results on the main branches" loading="lazy"><figcaption>Load flow at 3 June 2019, 19:00: P in MW, Q in Mvar, I in kA.</figcaption></figure>
+
+    <h2>What the field measurements say about the transformers</h2>
+    <p>The utility's 2019 survey measured each distribution transformer at the evening peak. Each dot is one transformer, placed by how loaded it was. A bundled model shows average loading, so this view is the check on what the average hides: <strong>11 of 198 transformers were above their rating</strong>, and more than half carried a phase unbalance above 25%.</p>
+    <figure class="tviz" id="tSwarm" aria-label="Loading of each measured distribution transformer by feeder"></figure>
+
+    <h2>A month in quasi-dynamic simulation</h2>
+    <p>One load flow is one instant. To see losses and voltage across real operation, I gave each feeder its own time characteristic from the cleaned hourly log and ran 719 hourly load flows for June 2019. No element was overloaded and every voltage stayed inside the +5% / &minus;10% distribution code band. The weakest point was the far end of Danar, which fell to <strong>0.944 p.u.</strong> on the evenings.</p>
+    <figure class="tviz" id="tLoss" aria-label="Energy losses by feeder in June 2019 and a typical month of 2023"></figure>
+    <p>Ekspress loses the most energy because it carries half the load. Danar loses the largest share of what it delivers, 4%, because 25 km of thin AAAC 70 has the highest resistance in the system. About a third of all losses are transformer no-load losses, which run whether or not anyone is using power.</p>
+    <div class="shots2">
+      <figure class="shot"><img src="project9images/QDS_Voltages.png" alt="Quasi-dynamic voltage results at the weakest buses" loading="lazy"><figcaption>Voltages at the weakest buses through June 2019.</figcaption></figure>
+      <figure class="shot"><img src="project9images/QDS_Loading.png" alt="Quasi-dynamic loading results of the most loaded transformers" loading="lazy"><figcaption>Loading of the most loaded transformers.</figcaption></figure>
+    </div>
+
+    <h2>2023: the same grid, 33% more load</h2>
+    <p>The utility forecast puts the 2023 peak at 14.72 MW, against 11.06 MW in 2019. I scaled every load by 1.331, added no new lines or plants, and put every standby unit in service. The network itself copes, but the fleet does not.</p>
+    <figure class="tviz" id="tForecast" aria-label="Forecast peak load from 2018 to 2028 against available generation"></figure>
+    <p>The <strong>2023 peak is 2 MW above</strong> what the fleet can deliver, and even the June peak leaves less reserve than the largest unit, so the N&minus;1 criterion is lost. On the network side, no line or transformer bundle is overloaded (highest 70%), and the 12.5 kA breakers still have plenty of margin.</p>
+    <figure class="tviz" id="tFault" aria-label="2023 short-circuit current against breaker rating"></figure>
+    <p>Voltage is the real limit. With the 2019 taps, four LV buses fall to 0.955 p.u. or below. Moving those four transformers one tap towards neutral lifts every bus above 0.968 p.u.</p>
+    <figure class="tviz" id="tTaps" aria-label="LV voltage at the 2023 peak with the 2019 taps and with the recommended taps"></figure>
+    <figure class="shot"><img src="project9images/Transformers2023_NewTaps.png" alt="Transformer results at the 2023 peak with the new taps" loading="lazy"><figcaption>Transformer voltages, loading and taps at the 2023 peak, after the tap changes.</figcaption></figure>
+
+    <h2>Recommendations</h2>
+    <ul>
+      <li><strong>Generation first:</strong> add at least 2 to 3 MW of firm capacity before 2023, so the annual peak can be met with an N&minus;1 reserve.</li>
+      <li><strong>Four tap changes:</strong> move TR_Danar, TR_Dullah, TR_Ohoijang and TR_Ohoitel_1 one step towards neutral before the peak season. It costs only a short planned outage.</li>
+      <li><strong>Lift the whole system:</strong> raise the generator voltage set-points from 1.00 to about 1.02 p.u., within the machines' reactive limits.</li>
+      <li><strong>Fix Danar:</strong> reconductor its trunk from AAAC 70 to AAAC 150, or add a capacitor bank, which cuts both the voltage drop and the 4 to 4.6% losses.</li>
+      <li><strong>Check inside the bundles:</strong> the field survey already shows transformers above their rating, so uprate any unit above about 80% or move part of its LV load to a neighbour.</li>
+    </ul>
+
+    <h2>Technical implementation</h2>
+    <p>The data came as five utility documents: an eight-sheet single line diagram, plant data, transformer measurements, an hourly load log and a load forecast. I cleaned and aggregated them in Excel. Aggregation covered the per-feeder scaling factors, the lumped loads by complex power summation, the transformer bundles and the hourly profiles exported as CSV.</p>
+    <p>In PowerFactory I built custom line, transformer and machine types, and used feeder load scaling for validation. The month ran as a quasi-dynamic simulation, with one time characteristic per feeder on its current set-point. The 2023 fault study followed IEC 60909 with c<sub>max</sub> = 1.1. The charts on this page are rebuilt in D3.js from the same Excel data and report tables.</p>
+
+    <h2>Skills demonstrated</h2>
+    <ul>
+      <li><strong>Power system modelling in PowerFactory:</strong> synchronous machines, transformers with tap changers, custom line types, feeder objects and a model kept inside a 50-bus licence.</li>
+      <li><strong>Network reduction:</strong> lumped feeder equivalents and transformer bundling, with the error each one introduces worked out and stated.</li>
+      <li><strong>Model validation:</strong> matching feeder currents and LV voltages to field measurements, and recovering real tap positions from the mismatch.</li>
+      <li><strong>Time-series and planning studies:</strong> quasi-dynamic simulation, loss accounting, IEC 60909 fault levels, N&minus;1 generation adequacy and a load projection.</li>
+      <li><strong>Microgrid operation:</strong> reference machine and PV control, reactive limits, and dispatch of a mixed diesel fleet on an island grid.</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>The half-length equivalent overstates the losses on lumped feeders by up to 50%.</li>
+      <li>All loads share one power factor of 0.85, as the diagram gives apparent power only.</li>
+      <li>Typical machine data stand in for manufacturer data, and one equivalent type represents PLTD Langgur's mixed units.</li>
+    </ul>
+
+    <h2>What's next</h2>
+    <ul>
+      <li><strong>Solar and storage:</strong> add PV and a battery to the model and size them to cut diesel use and restore the N&minus;1 reserve.</li>
+      <li><strong>Dynamics:</strong> RMS simulation of the loss of the largest unit, to check frequency stability with so little inertia.</li>
+      <li><strong>Unbalance:</strong> an unbalanced three-phase load flow, since the survey shows strong phase unbalance on many transformers.</li>
+    </ul>
+
+    <p class="source"><strong>About this project and the data.</strong> This was an individual assignment for EL6074 Power Systems and Microgrid Laboratory at Institut Teknologi Bandung, 2026. The data are shared with the lecturers' permission. Sources: PT PLN (Persero), Single Line Diagram Sistem Tual 20 kV (2019); PT PLN ULP Tual, Pengukuran Beban dan Tegangan Gardu Distribusi Tual (2019); PT PLN PLTD Langgur, Langgam Beban Harian, June 2019; Electrical Data Kabupaten Maluku Tenggara (2019); PT PLN, Forecast Beban Sistem Tual (2019).</p>
+    <div class="article-nav">
+      <a class="btn" href="energy.html">&larr; Back to Energy work</a>
+      <a class="btn solid" href="project8.html">Next: the best region to own an EV <span class="arr">&rarr;</span></a>
+    </div>
+  </article>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+  </div>
+
+<footer class="bigfoot light">
+  <svg class="waves" data-mode="mesh" data-lines="16" data-opacity="0.75" data-amp="0.12" aria-hidden="true"></svg>
+  <div class="wrap">
+    
+    <div class="name-row">
+      
+      <span class="atname" tabindex="0" aria-label="Tikhala. Hover the a between h and l, or focus here, to reveal LinkedIn, Behance and email">Tikh<span class="swap"><span class="ch">a</span><span class="at" aria-hidden="true">@</span></span>la
+        <span class="at-hint" aria-hidden="true">Hover the &ldquo;a&rdquo; between h and l. Trust me.</span>
+        <ul class="at-pop">
+          <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><b><i class="fa-brands fa-linkedin"></i>LinkedIn</b><span>in/tikhalakatemecha</span></a></li>
+          <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><b><i class="fa-brands fa-behance"></i>Behance</b><span>behance.net/tikhala</span></a></li>
+          <li><a href="mailto:tikhalakatemecha@gmail.com"><b><i class="fa-solid fa-envelope"></i>Email</b><span>tikhalakatemecha@gmail.com</span></a></li>
+        </ul></span>
+    </div>
+    <div class="foot-row">
+      <p>Designed and built by Tikhala<br>Powered by D3.js &middot; &copy; 2026</p>
+      <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+<script src="assets/tk/tual.js"></script>
+</body>
+</html>
