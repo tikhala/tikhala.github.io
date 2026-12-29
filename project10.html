@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>China's solar PV exports · Tikhala Katemecha</title>
+  <meta name="description" content="An interactive data story built on Ember&#x27;s monthly customs data: where China&#x27;s solar modules, cells and wafers go, how the map has shifted from Europe to the Global South, and what the price collapse did to demand.">
+  <meta property="og:title" content="China's solar PV exports · Tikhala Katemecha">
+  <meta property="og:description" content="An interactive data story built on Ember&#x27;s monthly customs data: where China&#x27;s solar modules, cells and wafers go, how the map has shifted from Europe to the Global South, and what the price collapse did to demand.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300;400;500;600;700;800;900&family=Red+Hat+Mono:wght@400;500&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/tk/site.css">
+  <script>/* if a photo is missing, try the other usual names and formats */
+  window.TKimg=function(i){var a=(i.getAttribute('data-alts')||'').split(','),n=+(i.getAttribute('data-n')||0);if(n<a.length){i.setAttribute('data-n',n+1);i.src=a[n];}};</script>
+</head>
+<body class="">
+<div class="veil" aria-hidden="true"><svg class="waves" data-mode="mesh" data-lines="18" data-opacity="0.95" data-amp="0.16"></svg></div>
+<aside class="side">
+  <div class="side-head">
+    <a class="brand" href="index.html" aria-label="Tikhala, back to the home page">Tikhala</a>
+    <span class="sub">Isaac Katemecha</span>
+  </div>
+  <div class="side-photo"><img class="" src="images/photo-side-1400.jpg" data-alts="images/photo-side.jpg,images/photo-side-1400.webp,images/photo-side-800.webp,images/photo-side.webp,images/photo-side.jpeg,images/photo-side.png,images/photo-side.JPG,images/photo-side.PNG,images/Photo-side.jpg" onerror="TKimg(this)" width="1400" height="2100" alt="Tikhala Isaac Katemecha, smiling, in a dark shirt" fetchpriority="high"></div>
+  <div class="side-foot">
+    <p class="tagline">Engineering the energy transition through data.</p>
+    <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="main-inner">
+  <nav class="topnav" aria-label="Main"><a href="about.html">About</a><a href="energy.html" aria-current="page">Energy work</a><a href="more.html">More work</a><a href="#connect">Get in touch</a></nav>
+
+  <a class="back" href="energy.html">&larr; Energy work</a>
+  <article class="article prose">
+    <p class="eyebrow">Energy work &middot; Solar markets and trade</p>
+    <h1 class="page-title">Where China's Solar Panels Go: Mapping 1,400 GW of PV Exports, 2017 to 2026</h1>
+
+    <p class="qbox">China makes more than 80% of the world's solar panels. Where do they go, and how is that map changing?</p>
+    <p>Almost every solar project on earth starts in a Chinese factory, so China's customs records are the closest thing we have to a live map of the energy transition. Ember publishes them month by month for every destination. I took the full release, January 2017 to November 2026, and built a data story that follows the modules from China to the world, then to regions, then to the countries installing them.</p>
+    <ul class="toolbelt"><li>Python</li><li>pandas</li><li>D3.js</li><li>d3-sankey</li><li>TopoJSON</li></ul>
+    <img class="hero-img" src="project10images/solar-hero.jpg" alt="Solar modules ready for export">
+
+    <div class="facts">
+      <div><b>1,407 GW</b><span>of modules exported since 2017</span></div>
+      <div><b>229</b><span>destination countries and territories</span></div>
+      <div><b>$287 bn</b><span>of modules, cells and wafers</span></div>
+      <div><b>&minus;76%</b><span>module price, $0.38 to $0.09 per watt</span></div>
+    </div>
+
+    <h2>From China to the world</h2>
+    <p>The flow below follows every megawatt of modules China exported in the period you pick. It splits first by region, then into each region's five largest markets. Europe takes the largest share overall, but pick a single year and watch the Middle East, Africa and Asia grow.</p>
+    <figure class="sviz" id="sSankey" aria-label="Sankey diagram of China's module exports from world to regions to top countries"></figure>
+
+    <h2>The map from China's point of view</h2>
+    <p>This map is centred on China and drawn so that every straight line from the centre is the shortest route on the globe, at its true distance. Each line runs to one of the top markets, and the bars around the edge show how much each one bought, ordered by direction from China. Hover a bar to see the country.</p>
+    <figure class="sviz" id="sRadial" aria-label="China-centred world map with lines to the top markets and a radial histogram of exports"></figure>
+    <p>One caution in reading it: the Netherlands looks like the world's biggest buyer, but most of those modules land in Rotterdam and move on across Europe. It is a port, not a market.</p>
+
+    <h2>The timeline, region by region</h2>
+    <p>Monthly exports are noisy, so the default view is a rolling twelve-month total: each point is how much was shipped in the year up to that month. Pick a region to see its five largest markets.</p>
+    <figure class="sviz" id="sTime" aria-label="Line chart of exports over time by region, with drill-down to top countries"></figure>
+    <p>A few stories stand out in the drill-downs. <strong>Pakistan</strong> went from 3 GW in 2022 to 17 GW in 2025, almost all of it rooftop systems bought by households escaping grid tariffs. <strong>Saudi Arabia</strong> jumped from 1 GW to 16 GW in two years on its giga-projects. <strong>India</strong> moved the other way, buying fewer finished modules as it built its own assembly lines.</p>
+
+    <h2>Europe's share is shrinking</h2>
+    <p>In 2022, Europe bought more than half of everything China exported. By 2026 that share had fallen to 38%, and the Middle East, Africa and Asia had grown to fill the gap.</p>
+    <figure class="sviz" id="sShare" aria-label="Share of module exports by region each year"></figure>
+
+    <h2>Cheaper panels, more of them</h2>
+    <p>The average export price of a Chinese module fell from $0.38 per watt in early 2017 to about $0.09 in 2025. The steepest fall came in 2023 and 2024, when new factory capacity far outran demand.</p>
+    <figure class="sviz" id="sPrice" aria-label="Average module and cell export price per watt over time"></figure>
+    <p>Volumes rose as prices fell. Annual module exports grew more than sevenfold, from 33 GW in 2017 to 248 GW in 2025.</p>
+    <figure class="sviz" id="sVolume" aria-label="Annual exports of modules, cells and wafers"></figure>
+
+    <h2>From selling panels to supplying factories</h2>
+    <p>The newest shift is in what China sells. Since 2024, exports of cells and wafers, the parts that go into a module, have grown much faster than exports of finished modules. In the first eleven months of 2026 they were bigger than modules. This is what it looks like when other countries start building their own assembly lines. India, Indonesia, Türkiye and Viet Nam buy cells and wafers so that they can assemble modules at home, often to meet local-content rules or tariffs.</p>
+    <figure class="sviz" id="sParts" aria-label="Top buyers of cells and wafers"></figure>
+
+    <h2>The fastest-growing markets</h2>
+    <p>This chart compares 2023 with the latest twelve months (December 2025 to November 2026) for every market that took more than 1.5 GW. Many of the fastest-growing markets are places where grids are weak or expensive: Congo, Nigeria, the Philippines and Indonesia.</p>
+    <figure class="sviz" id="sRise" aria-label="Markets with the fastest growth between 2023 and the latest twelve months"></figure>
+
+    <h2>Technical implementation</h2>
+    <p>The Ember release has 32,000 rows: one per destination, month and product, with units, weight, value and Ember's estimate of capacity in MW. In Python I split country rows from Ember's regional aggregates and joined the two module customs codes, which changed in 2022, into one series. I checked that the country rows add up to Ember's world total (1,407.5 GW against 1,407.5 GW). I matched every destination to an ISO code and a centroid taken from the largest landmass of its Natural Earth shape, so that France points to Paris and not to French Guiana. Everything went into one compact JSON file.</p>
+    <p>On the page, D3.js draws every chart from that file. The Sankey uses d3-sankey, and the map is an azimuthal equidistant projection centred on China, built with TopoJSON. All the charts share one time-period control state, redraw to fit any screen, and have hover detail on every mark.</p>
+
+    <h2>Skills demonstrated</h2>
+    <ul>
+      <li><strong>Energy market analysis:</strong> reading trade data as a signal of deployment, and separating real demand from transit hubs and supply-chain shifts.</li>
+      <li><strong>Data engineering:</strong> cleaning and reconciling a 32,000-row release, harmonising customs codes and validating against published totals.</li>
+      <li><strong>Geospatial visualization:</strong> choosing a projection that answers the question, plus centroid and ISO matching for 229 destinations.</li>
+      <li><strong>Interactive storytelling:</strong> Sankey, radial and drill-down views in D3.js that let a reader move from the headline to a single country.</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>Capacity in MW is Ember's estimate, from export value and average price, not a count of panels.</li>
+      <li>Exports are not installations. Modules sit in warehouses, and hubs such as the Netherlands and the UAE re-export.</li>
+      <li>2026 covers January to November only, so its annual bars are eleven months.</li>
+      <li>Cells and wafers are only reported from 2022.</li>
+    </ul>
+
+    <h2>What's next</h2>
+    <ul>
+      <li>Set exports against installed capacity statistics to estimate stockpiles and re-exports.</li>
+      <li>Add an inverter and battery layer when Ember publishes it.</li>
+      <li>Refresh the page automatically from Ember's monthly release.</li>
+    </ul>
+
+    <p class="source"><strong>Data source.</strong> Ember, <a href="https://ember-energy.org/data/chinas-solar-pv-export-explorer/" target="_blank" rel="noopener">China Solar PV Export Explorer</a>, full monthly release, last updated 22 December 2026, based on China customs data. Capacity figures are Ember's estimates. Map shapes from Natural Earth via world-atlas.</p>
+    <div class="article-nav">
+      <a class="btn" href="energy.html">&larr; Back to Energy work</a>
+      <a class="btn solid" href="project9.html">Next: the Tual microgrid study <span class="arr">&rarr;</span></a>
+    </div>
+  </article>
+
+<section class="connect" id="connect" aria-labelledby="connect-title">
+  <h2 id="connect-title" data-reveal>Let's connect!</h2>
+  <p class="lead" data-reveal>Thanks for scrolling this far. That already makes you my favourite kind of visitor. Whether you're hiring, researching, or sitting on a spreadsheet of meter readings nobody has opened in months, I'd love to hear from you. You can find more of my data visualizations on Tableau Public and my brand identity work on Behance.</p>
+  <p class="sign" data-reveal>Tikhala :-)</p>
+  <ul class="btn-row" data-reveal>
+    <li><a class="btn" href="https://github.com/tikhala/" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i>My GitHub</a></li>
+    <li><a class="btn" href="https://public.tableau.com/app/profile/tikhalakatemecha/" target="_blank" rel="noopener"><i class="fa-solid fa-chart-column"></i>My Tableau Public</a></li>
+    <li><a class="btn" href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><i class="fa-brands fa-behance"></i>My Behance</a></li>
+    <li><a class="btn" href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>My LinkedIn</a></li>
+  </ul>
+  <div class="connect-grid" data-reveal>
+    <form class="form" data-to="tikhalakatemecha@gmail.com" novalidate>
+      <label><span class="sr">Name</span><input type="text" name="name" placeholder="Name" autocomplete="name"></label>
+      <label><span class="sr">Email</span><input type="email" name="email" placeholder="Email" autocomplete="email"></label>
+      <label class="full"><span class="sr">Message</span><textarea name="message" placeholder="What can I help you with?"></textarea></label>
+      <div class="full"><button class="btn solid" type="submit">Send message <span class="arr">&rarr;</span></button></div>
+      <p class="note" role="status"></p>
+    </form>
+  </div>
+</section>
+  </div>
+
+<footer class="bigfoot light">
+  <svg class="waves" data-mode="mesh" data-lines="16" data-opacity="0.75" data-amp="0.12" aria-hidden="true"></svg>
+  <div class="wrap">
+    
+    <div class="name-row">
+      
+      <span class="atname" tabindex="0" aria-label="Tikhala. Hover the a between h and l, or focus here, to reveal LinkedIn, Behance and email">Tikh<span class="swap"><span class="ch">a</span><span class="at" aria-hidden="true">@</span></span>la
+        <span class="at-hint" aria-hidden="true">Hover the &ldquo;a&rdquo; between h and l. Trust me.</span>
+        <ul class="at-pop">
+          <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener"><b><i class="fa-brands fa-linkedin"></i>LinkedIn</b><span>in/tikhalakatemecha</span></a></li>
+          <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener"><b><i class="fa-brands fa-behance"></i>Behance</b><span>behance.net/tikhala</span></a></li>
+          <li><a href="mailto:tikhalakatemecha@gmail.com"><b><i class="fa-solid fa-envelope"></i>Email</b><span>tikhalakatemecha@gmail.com</span></a></li>
+        </ul></span>
+    </div>
+    <div class="foot-row">
+      <p>Designed and built by Tikhala<br>Powered by D3.js &middot; &copy; 2026</p>
+      <ul class="icons" aria-label="Find me online">
+        <li><a href="https://github.com/tikhala/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a></li>
+        <li><a href="https://www.linkedin.com/in/tikhalakatemecha" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin"></i></a></li>
+        <li><a href="https://www.behance.net/tikhala" target="_blank" rel="noopener" aria-label="Behance"><i class="fa-brands fa-behance"></i></a></li>
+        <li><a href="mailto:tikhalakatemecha@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope"></i></a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="assets/tk/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="assets/tk/solar.js"></script>
+</body>
+</html>
